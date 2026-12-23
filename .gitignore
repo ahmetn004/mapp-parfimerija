@@ -14,3 +14,6 @@ web-build/
 # Logovi i sistemski fajlovi
 *.log
 .DS_Store
+
+# Figma Make izvoz, samo lokalni izvor za kopiranje (ne ide na GitHub)
+dekantce-make/
