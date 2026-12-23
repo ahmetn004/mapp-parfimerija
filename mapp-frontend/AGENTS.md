@@ -25,9 +25,10 @@ Run lint and typecheck before declaring any task done.
 
 ## Navigation & Routing
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
+- This app does **not** use Expo Router. The entry point is `native.ts` (`package.json` → `main`), which loads fonts and renders `src/App.tsx`.
+- Navigation is state-based inside `src/App.tsx` (tabs + screen stack, animated with `src/motion.tsx`). Screens live in `src/screens/` (`shop.tsx`, `advisor.tsx`, `admin.tsx`); shared UI in `src/ui.tsx`; design tokens in `src/theme.ts`.
+- Backend access goes only through `src/api/` (`api.*` from `src/api/index.ts`). The backend (`../mapp-backend`) and its database are the source of truth — never modify them from here.
+- The API address comes from `EXPO_PUBLIC_API_URL` in `.env` (see `.env.example`).
 
 ## Building with EAS
 

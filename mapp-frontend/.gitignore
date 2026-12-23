@@ -41,3 +41,7 @@ example
 # generated native folders
 /ios
 /android
+
+# Dekantce: local API address and test accounts (never commit)
+.env
+.env.test

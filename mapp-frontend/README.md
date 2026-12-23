@@ -1,56 +1,118 @@
-# Welcome to your Expo app 👋
+# Dekantce
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Mobilna aplikacija za prodaju originalnih parfema i dekanata (5, 10 i 20 ml i pune bočice). Napravljena je u Expo i React Native, s tamnom temom. Radi na Androidu, iOS-u i u web pregledu.
 
-## Get started
+Svi podaci dolaze s backenda `mapp-backend` (Node/Express + Supabase): katalog, korpa, favoriti, narudžbe, admin panel i AI savjetnik. Aplikacija ne razgovara direktno sa Supabaseom i nema nikakve tajne ključeve. Spisak ruta koje koristi je u [docs/API-MAPA.md](docs/API-MAPA.md).
 
-1. Install dependencies
+## Šta treba prije pokretanja
 
-   ```bash
-   npm install
-   ```
+- Node.js 20 ili noviji i npm.
+- Pokrenut `mapp-backend` na računaru, po defaultu na portu `3000`. Provjera: `http://localhost:3000/api/health` treba vratiti `{"success":true,...}`.
+- Za pravi telefon: aplikacija [Expo Go](https://expo.dev/go), i telefon na istoj Wi-Fi mreži kao računar.
 
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Instalacija
 
 ```bash
-npm run reset-project
+npm install
+cp .env.example .env
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+U `.env` upiši adresu backenda, bez `/api` na kraju:
 
-### Other setup steps
+| Gdje se aplikacija pokreće | `EXPO_PUBLIC_API_URL` |
+|---|---|
+| Web pregled i iOS simulator | `http://localhost:3000` |
+| Android emulator | `http://10.0.2.2:3000` |
+| Pravi telefon (Expo Go) | `http://<IP-računara>:3000`, npr. `http://192.168.1.21:3000` |
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+IP računara na Windowsu: `ipconfig` → „IPv4 Address" za Wi-Fi adapter. Ako telefon ne dobije odgovor, dozvoli port 3000 u Windows firewallu (privatna mreža).
 
-## Learn more
+`.env` se ne commituje (u `.gitignore` je). Nakon promjene `.env` pokreni Expo ispočetka s `npx expo start -c`, jer se `EXPO_PUBLIC_` vrijednost ugrađuje u kod pri pokretanju.
 
-To learn more about developing your project with Expo, look at the following resources:
+## Pokretanje
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+npx expo start        # QR kod za Expo Go, plus tasteri: a = Android, i = iOS, w = web
+npm run web           # samo web pregled u pregledniku
+```
 
-## Join the community
+**Na telefonu:** otvori Expo Go i skeniraj QR kod iz terminala (na iPhoneu kamerom). Telefon i računar moraju biti na istoj mreži, a `.env` mora imati IP računara, ne `localhost`.
 
-Join our community of developers creating universal apps.
+Sve što aplikacija koristi (SecureStore, galerija, obrada slika) već je u Expo Go, pa za razvoj ne treba poseban build.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Nalozi
+
+- **Kupac:** registracija u aplikaciji (Profil → Registracija) ili prijava postojećim nalogom.
+- **Admin:** Profil → Admin panel. Admin je nalog čiji `profiles.role` u bazi ima vrijednost `admin`. To odlučuje backend, a ne aplikacija.
+- Testni nalozi za ručne provjere stoje u `.env.test` (u `.gitignore`). Ne upisuj ih u kod i ne commituj ih.
+
+Sesija se čuva na telefonu u SecureStoreu, a u web pregledu u `localStorage`. Token se sam obnavlja preko `/api/auth/refresh`.
+
+## Slike parfema
+
+Slike su u Supabase Storage bucketu `product-images` (javni). Najlakše ih je dodati u aplikaciji: Admin → Parfemi → parfem → fotografije → Sačuvaj promjene. Aplikacija sliku prije slanja izreže na okvir kataloga (8:9), smanji je i sačuva kao JPEG. Backend prima JPEG, PNG i WebP do 5 MB.
+
+## Provjere i build
+
+```bash
+npm run typecheck        # tsc --noEmit
+npm run lint             # eslint
+npm run export:web       # web build u dist/
+npm run export:android   # Android bundle u dist/
+```
+
+## Build za telefon (EAS)
+
+EAS pravi instalacioni fajl u Expoovom cloudu, bez Android Studija i Xcodea. Potreban je besplatan Expo nalog.
+
+```bash
+npx eas-cli@latest login
+npx eas-cli@latest build:configure        # napravi eas.json
+```
+
+Za `.apk` koji se instalira direktno na Android telefon, u `eas.json` dodaj profil:
+
+```json
+{
+  "build": {
+    "preview": {
+      "environment": "preview",
+      "android": { "buildType": "apk" }
+    },
+    "production": {
+      "environment": "production"
+    }
+  }
+}
+```
+
+Adresa backenda za build se ne čita iz lokalnog `.env`. Upiši je u EAS okruženje:
+
+```bash
+npx eas-cli@latest env:set --name EXPO_PUBLIC_API_URL --value https://api.tvoj-domen.com --environment preview --visibility plaintext
+npx eas-cli@latest build -p android --profile preview
+```
+
+Na kraju builda dobiješ link za preuzimanje `.apk`-a. Za Google Play koristi profil `production` (pravi `.aab`, potreban je Play developer nalog).
+
+**Važno za build:**
+- Instalirana aplikacija nije u tvojoj Wi-Fi mreži, pa backend mora biti javno dostupan, po mogućnosti preko **HTTPS**-a.
+- Android 9 i noviji po defaultu blokira obični `http://` saobraćaj. U Expo Go to ne smeta, ali u buildu smeta. Ako baš moraš testirati build s `http://` adresom, dodaj `expo-build-properties` (`npx expo install expo-build-properties`) s opcijom `android.usesCleartextTraffic: true` u `app.json`. Za pravu produkciju koristi HTTPS.
+
+## Struktura
+
+```
+native.ts              ulaz: učitava fontove i pokreće src/App.tsx
+src/App.tsx            navigacija (tabovi + stack), sesija, katalog, narudžbe
+src/store.ts           tipovi i kontekst stanja aplikacije
+src/shopState.ts       korpa i favoriti (gost: telefon, prijavljen: server)
+src/api/               sve veze s backendom (client, endpoints, adapters, types)
+src/screens/           shop.tsx, account.tsx, advisor.tsx, admin.tsx
+src/catalog.ts         tipovi proizvoda i narudžbi, formatiranje, lokalni savjetnik
+src/states.tsx         skeletoni i greška s ponovnim pokušajem
+src/photo.ts           rotacija, rezanje i kompresija slika prije slanja
+src/motion.tsx, src/ui.tsx, src/theme.ts    animacije, komponente, boje i fontovi
+docs/API-MAPA.md       mapa aplikacija ↔ backend rute
+```
+
+Navigacija nije Expo Router: ekrani se biraju u `src/App.tsx`.
