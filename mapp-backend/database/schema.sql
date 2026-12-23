@@ -572,3 +572,17 @@ revoke all on function public.create_order_from_cart(uuid, jsonb, uuid, text, te
   from public, anon, authenticated;
 grant execute on function public.create_order_from_cart(uuid, jsonb, uuid, text, text, text)
   to service_role;
+
+-- ---------- Storage: slike parfema ----------
+-- Javni bucket za naslovne slike (products.main_image_url) i galeriju (product_images).
+-- Backend šalje fajlove service ključem, a aplikacija ih čita preko javnog URL-a, pa
+-- storage.objects ne treba posebne policy-je. Ograničenja su ista kao u backendu
+-- (src/middleware/uploadImage.js): JPEG, PNG ili WebP, najviše 5 MB.
+-- Sigurno za ponovno pokretanje: postojeći bucket samo dobija ove postavke.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('product-images', 'product-images', true, 5242880,
+        array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do update
+  set public             = excluded.public,
+      file_size_limit    = excluded.file_size_limit,
+      allowed_mime_types = excluded.allowed_mime_types;

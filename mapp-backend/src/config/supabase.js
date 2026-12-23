@@ -13,4 +13,12 @@ const supabaseAnon = createClient(
   options,
 );
 
-module.exports = { supabaseAdmin, supabaseAnon };
+// Nov klijent za svaku prijavu i obnovu tokena: auth pozivi pamte sesiju korisnika u
+// klijentu, pa dijeljeni klijent ne smije dobiti tuđu sesiju (inače upiti idu kao taj korisnik).
+const createAuthClient = () => createClient(
+  process.env.SUPABASE_URL,
+  process.env.SUPABASE_ANON_KEY,
+  options,
+);
+
+module.exports = { supabaseAdmin, supabaseAnon, createAuthClient };

@@ -1,4 +1,4 @@
-const { supabaseAdmin, supabaseAnon } = require('../config/supabase');
+const { supabaseAdmin, supabaseAnon, createAuthClient } = require('../config/supabase');
 const ApiError = require('../utils/ApiError');
 
 const PRODUCT_SELECT = '*, brand:brands(id,name,slug,country,logo_url), product_categories(category:categories(id,name,slug)), product_variants(*)';
@@ -79,7 +79,7 @@ const api = {
     return { id: data.user.id, email: data.user.email };
   },
   login: async ({ body: { email, password } }) => {
-    const { data, error } = await supabaseAnon.auth.signInWithPassword({ email, password });
+    const { data, error } = await createAuthClient().auth.signInWithPassword({ email, password });
     if (error) throw new ApiError(401, 'Invalid email or password');
     const profile = one(await supabaseAdmin.from('profiles').select('*').eq('id', data.user.id).maybeSingle(), 'User profile not found');
     return { access_token: data.session.access_token, refresh_token: data.session.refresh_token, profile };
@@ -90,7 +90,7 @@ const api = {
     return { message: 'Logged out' };
   },
   refresh: async ({ body: { refresh_token } }) => {
-    const { data, error } = await supabaseAdmin.auth.refreshSession({ refresh_token });
+    const { data, error } = await createAuthClient().auth.refreshSession({ refresh_token });
     if (error) throw new ApiError(401, 'Invalid or expired refresh token');
     return { access_token: data.session.access_token, refresh_token: data.session.refresh_token };
   },
