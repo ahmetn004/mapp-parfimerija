@@ -166,8 +166,8 @@ export type Customer = {
   postalCode: string;
   note: string;
 };
-/** The country the database uses by default for addresses. */
-export const DEFAULT_COUNTRY = "Bosna i Hercegovina";
+/** The shop delivers only here; sent with every order address. */
+export const DEFAULT_COUNTRY = "Srbija";
 export type Address = {
   recipientName: string;
   phone: string;

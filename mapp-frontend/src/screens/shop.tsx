@@ -2050,7 +2050,7 @@ export function Profile() {
   const perks = [
     [ShieldCheck, "Originalni parfemi", "Pretačemo isključivo iz originalnih bočica."],
     [Droplet, "Sterilni atomizeri", "Staklo s preciznim raspršivačem, spremno za torbu."],
-    [Truck, "Dostava", fastestDelivery(shipping) || "Dostava širom Bosne i Hercegovine."],
+    [Truck, "Dostava", fastestDelivery(shipping) || "Dostava širom Srbije."],
   ] as const;
   const signedIn = authReady && !!user;
   return (
