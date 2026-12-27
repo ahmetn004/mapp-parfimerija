@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { Animated, Text, View } from "react-native";
 import {
+  Check,
   Eye,
   EyeOff,
   Lock,
@@ -14,10 +15,12 @@ import {
   type LucideIcon,
 } from "lucide-react-native";
 import { errorMessage, isApiError, type User } from "../api";
+import type { LegalId } from "../legal";
 import { Appear, Press, RevealText, Screen, native } from "../motion";
 import { useStore, type Route, type RouteName } from "../store";
 import { c, PAD, sansW, t } from "../theme";
 import { Button, Field, TopBar } from "../ui";
+import { Legal, LegalLink } from "./legal";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE = /^\+?[0-9 ()/-]{6,20}$/;
@@ -208,7 +211,7 @@ export function Login({ returnTo }: { returnTo?: string }) {
 /* ---------- Registration ---------- */
 
 type Form = { name: string; email: string; phone: string; password: string };
-type Errors = Partial<Record<keyof Form, string>>;
+type Errors = Partial<Record<keyof Form | "accepted", string>>;
 // Backend field names in validation errors → form fields.
 const serverField: Record<string, keyof Form> = {
   full_name: "name",
@@ -231,7 +234,13 @@ export function Register({ returnTo }: { returnTo?: string }) {
   const [error, setError] = useState("");
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [accepted, setAccepted] = useState(false);
+  const [legal, setLegal] = useState<LegalId | null>(null);
   const [shake, runShake] = useShake();
+  const toggleAccepted = () => {
+    setAccepted(!accepted);
+    setErrors({ ...errors, accepted: undefined });
+  };
   const set = (k: keyof Form) => (v: string) => setForm({ ...form, [k]: v });
 
   function validate() {
@@ -244,6 +253,7 @@ export function Register({ returnTo }: { returnTo?: string }) {
       e.phone = "Unesi ispravan broj telefona ili ostavi prazno.";
     if (form.password.length < MIN_PASSWORD)
       e.password = `Lozinka mora imati najmanje ${MIN_PASSWORD} znakova.`;
+    if (!accepted) e.accepted = "Za račun je potrebno prihvatiti Uslove korištenja i EULA.";
     return e;
   }
 
@@ -275,6 +285,8 @@ export function Register({ returnTo }: { returnTo?: string }) {
     }
   }
 
+  // Shown in place of the form, so that nothing typed is lost.
+  if (legal) return <Legal id={legal} onBack={() => setLegal(null)} />;
   return (
     <Screen header={<TopBar />} contentStyle={{ padding: PAD + 4, paddingTop: 36, gap: 18 }}>
       <Intro
@@ -327,6 +339,43 @@ export function Register({ returnTo }: { returnTo?: string }) {
             autoCapitalize="none"
             right={<PasswordToggle show={show} onToggle={() => setShow(!show)} />}
           />
+        </Appear>
+        <Appear delay={700} style={{ gap: 4 }}>
+          <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 4 }}>
+            <Press
+              onPress={toggleAccepted}
+              accessibilityRole="checkbox"
+              aria-checked={accepted}
+              accessibilityLabel="Prihvatam Uslove korištenja i EULA"
+              style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
+            >
+              <View
+                style={{
+                  width: 24,
+                  height: 24,
+                  borderRadius: 7,
+                  borderWidth: 1,
+                  borderColor: errors.accepted ? c.danger : accepted ? c.gold : c.faint,
+                  backgroundColor: accepted ? c.gold : "transparent",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                {accepted && <Check size={15} color={c.onGold} strokeWidth={3} />}
+              </View>
+            </Press>
+            <Text style={[t.small, { flex: 1, paddingTop: 11, lineHeight: 21 }]}>
+              <Text onPress={toggleAccepted}>Prihvatam </Text>
+              <LegalLink id="terms" label="Uslove korištenja" onOpen={setLegal} /> i{" "}
+              <LegalLink id="eula" label="EULA" onOpen={setLegal} />. Kako koristimo tvoje podatke
+              piše u <LegalLink id="privacy" label="Politici privatnosti" onOpen={setLegal} />.
+            </Text>
+          </View>
+          {!!errors.accepted && (
+            <Text accessibilityLiveRegion="assertive" style={[t.small, { color: c.danger }]}>
+              {errors.accepted}
+            </Text>
+          )}
         </Appear>
         {!!error && (
           <Text accessibilityLiveRegion="assertive" style={[t.small, { color: c.danger }]}>

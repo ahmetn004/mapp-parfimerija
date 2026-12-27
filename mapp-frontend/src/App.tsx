@@ -14,6 +14,7 @@ import { api, errorMessage, isApiError, setAuthHandlers, type Session, type User
 import type { Category, Order, Product, ShippingMethod } from "./catalog";
 import { Press, ViewportCtx, isReduced, native, tween } from "./motion";
 import { Login, Register } from "./screens/account";
+import { Legal } from "./screens/legal";
 import { Advisor, defaultPrefs } from "./screens/advisor";
 import { AdminDashboard, AdminLogin, AdminOrder, ProductEditor } from "./screens/admin";
 import {
@@ -305,6 +306,8 @@ export default function App() {
         return <Login returnTo={id} />;
       case "register":
         return <Register returnTo={id} />;
+      case "legal":
+        return <Legal id={id} />;
       case "success":
         return <Success id={id} />;
       // Orders belong to an account: a guest signs in and lands back here.

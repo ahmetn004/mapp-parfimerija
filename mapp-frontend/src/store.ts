@@ -25,11 +25,12 @@ export type RouteName =
   | "order"
   | "login"
   | "register"
+  | "legal"
   | "adminLogin"
   | "admin"
   | "adminOrder"
   | "adminProduct";
-/** For login/register, id is the route to open after signing in (e.g. "checkout"). */
+/** For login/register, id is the route to open after signing in (e.g. "checkout"); for legal, a LegalId. */
 export type Route = { name: RouteName; id?: string };
 export type Registration = { name: string; email: string; phone: string; password: string };
 /** A request the screen waits for: show a skeleton, then the data or an error with retry. */

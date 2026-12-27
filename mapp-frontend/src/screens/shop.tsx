@@ -52,6 +52,7 @@ import {
   type ProductPhoto,
   type Variant,
 } from "../catalog";
+import { legalDocs, type LegalId } from "../legal";
 import { ErrorState, Skeleton, SkeletonCards, SkeletonRows } from "../states";
 import {
   Appear,
@@ -84,6 +85,7 @@ import {
   StatusBadge,
   TopBar,
 } from "../ui";
+import { Legal, LegalLink } from "./legal";
 
 /* ---------- Home ---------- */
 
@@ -1297,6 +1299,7 @@ export function Checkout() {
   const [checking, setChecking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [legal, setLegal] = useState<LegalId | null>(null);
   // One key for this checkout attempt; a retry after a lost answer reuses it, so the
   // backend returns the order it already made instead of making a second one.
   const attemptKey = useRef(newIdempotencyKey());
@@ -1350,6 +1353,8 @@ export function Checkout() {
     }
   }
 
+  // Shown in place of the form, so that nothing typed is lost.
+  if (legal) return <Legal id={legal} onBack={() => setLegal(null)} />;
   if (!cartReady)
     return (
       <Screen header={<TopBar title="Dostava i plaćanje" />} contentStyle={{ padding: PAD }}>
@@ -1582,6 +1587,12 @@ export function Checkout() {
         />
         <Text style={[t.small, { textAlign: "center" }]}>
           Konačan iznos obračunava server pri potvrdi narudžbe.
+        </Text>
+        <Text style={[t.small, { textAlign: "center", lineHeight: 21 }]}>
+          Naručivanjem prihvataš{" "}
+          <LegalLink id="terms" label="Uslove korištenja" onOpen={setLegal} />. Kako koristimo tvoje
+          podatke piše u{" "}
+          <LegalLink id="privacy" label="Politici privatnosti" onOpen={setLegal} />.
         </Text>
       </Reveal>
     </Screen>
@@ -2203,6 +2214,20 @@ export function Profile() {
             </View>
           </Reveal>
         ))}
+        <Reveal style={{ borderTopWidth: 1, borderColor: c.line, paddingTop: 8 }}>
+          {(Object.keys(legalDocs) as LegalId[]).map((id) => (
+            <Press
+              key={id}
+              scale={0.98}
+              onPress={() => go({ name: "legal", id })}
+              accessibilityLabel={legalDocs[id].title}
+              style={{ flexDirection: "row", alignItems: "center", minHeight: 48 }}
+            >
+              <Text style={[t.sub, { flex: 1 }]}>{legalDocs[id].title}</Text>
+              <ChevronRight size={18} color={c.muted} />
+            </Press>
+          ))}
+        </Reveal>
         <Reveal style={{ alignItems: "center", paddingTop: 16, gap: 6 }}>
           <Logo size={20} />
           <Text style={t.small}>Verzija 1.0</Text>

@@ -107,7 +107,8 @@ src/App.tsx            navigacija (tabovi + stack), sesija, katalog, narudžbe
 src/store.ts           tipovi i kontekst stanja aplikacije
 src/shopState.ts       korpa i favoriti (gost: telefon, prijavljen: server)
 src/api/               sve veze s backendom (client, endpoints, adapters, types)
-src/screens/           shop.tsx, account.tsx, advisor.tsx, admin.tsx
+src/screens/           shop.tsx, account.tsx, advisor.tsx, admin.tsx, legal.tsx
+src/legal.ts           Uslovi korištenja, Politika privatnosti i EULA; podaci o prodavcu su u OWNER
 src/catalog.ts         tipovi proizvoda i narudžbi, formatiranje, lokalni savjetnik
 src/states.tsx         skeletoni i greška s ponovnim pokušajem
 src/photo.ts           rotacija, rezanje i kompresija slika prije slanja
