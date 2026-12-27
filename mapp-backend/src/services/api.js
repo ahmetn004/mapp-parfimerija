@@ -1,5 +1,6 @@
 const { supabaseAdmin, supabaseAnon, createAuthClient } = require('../config/supabase');
 const ApiError = require('../utils/ApiError');
+const { pickPerfumes } = require('./gemini');
 
 const PRODUCT_SELECT = '*, brand:brands(id,name,slug,country,logo_url), product_categories(category:categories(id,name,slug)), product_variants(*)';
 const ACTIVE_PRODUCT_SELECT = '*, brand:brands(id,name,slug,country,logo_url), product_categories(category:categories(id,name,slug)), product_variants(*)';
@@ -510,15 +511,30 @@ const api = {
         matching_notes: matchingNotes, reason: `Recommended because it ${reasons.join(' and ')}.`,
         suitable_variant: { id: variant.id, size_label: variant.size_label, price_cents: variant.price_cents },
       };
-    }).sort((a, b) => b.score - a.score).slice(0, 5);
+    }).sort((a, b) => b.score - a.score);
+    // Gemini chooses only among perfumes that already pass the hard rules (stock, budget, gender, a liked note).
+    const eligible = scored.filter((item) => {
+      const { gender } = candidates.find((product) => product.id === item.product_id);
+      return (!body.gender || gender === body.gender || gender === 'unisex')
+        && (!body.preferred_notes?.length || item.matching_notes.length > 0);
+    }).slice(0, 40);
+    const picks = await pickPerfumes({
+      omiljene_note: [...new Set(eligible.flatMap((item) => item.matching_notes))],
+      prilika: body.occasion?.slice(0, 40), godisnje_doba: body.season?.slice(0, 40) || 'cijela godina', za: body.gender || 'svejedno',
+    }, eligible.map((item) => candidates.find((product) => product.id === item.product_id)));
+    const source = picks ? 'ai' : 'rules';
+    const items = picks
+      ? picks.map(({ productId, match, reason }) => ({ ...scored.find((item) => item.product_id === productId), match, reason }))
+      : scored.slice(0, 5);
     if (user) {
       check(await supabaseAdmin.from('ai_recommendations').insert({
         user_id: user.id, preferences: body,
-        recommended_product_ids: scored.map((item) => item.product_id),
-        explanation: scored.length ? 'Deterministic recommendations based on your preferences.' : 'No products matched your preferences.',
+        recommended_product_ids: items.map((item) => item.product_id),
+        explanation: picks ? items.map((item) => `${item.name}: ${item.reason}`).join('\n')
+          : items.length ? 'Deterministic recommendations based on your preferences.' : 'No products matched your preferences.',
       }));
     }
-    return { items: scored, message: scored.length ? undefined : 'No products match your preferences right now.' };
+    return { items, source, message: items.length ? undefined : 'No products match your preferences right now.' };
   },
   recommendationHistory: async ({ user }) => check(await supabaseAdmin.from('ai_recommendations').select('*')
     .eq('user_id', user.id).order('created_at', { ascending: false })),

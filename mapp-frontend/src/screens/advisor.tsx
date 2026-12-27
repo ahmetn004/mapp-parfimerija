@@ -83,7 +83,7 @@ export const defaultPrefs: Prefs = {
  */
 async function findMatches(prefs: Prefs, products: Product[]): Promise<AdvisorResult> {
   try {
-    return { matches: await api.recommendations(prefs, products), source: "server" };
+    return await api.recommendations(prefs, products);
   } catch {
     return { matches: recommend(products, prefs), source: "local" };
   }
@@ -657,7 +657,9 @@ function Results() {
         </Reveal>
       )}
       <Text style={[t.small, { textAlign: "center", fontFamily: sans }]}>
-        Preporuke se računaju na uređaju na osnovu nota, prilike, sezone i budžeta.
+        {result.source === "ai"
+          ? "Preporuke je odabrao i objasnio Google Gemini. AI može pogriješiti."
+          : "Preporuke su izračunate bodovanjem nota, spola i budžeta, bez AI modela."}
       </Text>
     </Screen>
   );

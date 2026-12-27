@@ -181,7 +181,8 @@ export const orders = {
 /** Anonymous on purpose: with a token the backend also writes a history row. */
 export const recommendations = async (prefs: Prefs, products: Product[]) => {
   const r = await post<ApiRecommendations>("/recommendations", toRecommendationRequest(prefs));
-  return toMatches(r.items, products, prefs);
+  const source: "ai" | "server" = r.source === "ai" ? "ai" : "server";
+  return { matches: toMatches(r.items, products, prefs), source };
 };
 
 /* ---------- Admin (token with profiles.role = 'admin') ---------- */

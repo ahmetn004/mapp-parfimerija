@@ -301,7 +301,14 @@ export type ApiRecommendation = {
   name: string;
   brand: string;
   matching_notes: string[];
+  /** Bosnian explanation when source is "ai", otherwise an English one. */
   reason: string;
+  /** Gemini's own estimate, 50-98; only when source is "ai". */
+  match?: number;
   suitable_variant: { id: string; size_label: string; price_cents: number };
 };
-export type ApiRecommendations = { items: ApiRecommendation[]; message?: string };
+export type ApiRecommendations = {
+  items: ApiRecommendation[];
+  source?: "ai" | "rules";
+  message?: string;
+};

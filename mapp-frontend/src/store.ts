@@ -41,8 +41,8 @@ export type OrderInput = {
   /** Same key for every retry of one attempt (see newIdempotencyKey). */
   idempotencyKey: string;
 };
-/** Advisor results and their source: the backend (POST /api/recommendations) or, when it fails, the phone. */
-export type AdvisorResult = { matches: Match[]; source: "server" | "local" };
+/** Advisor results and their source: Gemini or the rules on the backend or, when it fails, the phone. */
+export type AdvisorResult = { matches: Match[]; source: "ai" | "server" | "local" };
 export type Advisor = {
   step: number;
   phase: "form" | "thinking" | "results";

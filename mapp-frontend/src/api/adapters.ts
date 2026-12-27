@@ -318,7 +318,8 @@ export function toRecommendationRequest(prefs: Prefs): ApiRecommendationRequest 
 
 /**
  * Backend matches → advisor matches (at most three). The backend sends ids and names, so
- * products come from the loaded catalog; reasons are rebuilt in Bosnian (the API's are English).
+ * products come from the loaded catalog. Items chosen by Gemini carry `match` and a Bosnian reason;
+ * for the rule-based ones the reasons are rebuilt in Bosnian (the API's are English).
  * Its score: family 4, gender 2, each note 2, budget 1. The backend ranks every in-stock product
  * and only scores gender, so the same rules as the local advisor apply here: at least one chosen
  * note, no product made for the other gender, and the chosen size when it is in stock and within
@@ -342,6 +343,7 @@ export function toMatches(items: ApiRecommendation[], products: Product[], prefs
           : product.variants.find((v) => v.id === r.suitable_variant.id);
       if (!variant) return [];
       const reasons = [
+        r.match !== undefined ? r.reason : "",
         r.matching_notes.length ? `Sadrži note koje voliš: ${r.matching_notes.join(", ")}.` : "",
         req.gender && product.gender === toGender(req.gender)
           ? `Odgovara tvom izboru: ${product.gender.toLowerCase()}.`
@@ -356,7 +358,7 @@ export function toMatches(items: ApiRecommendation[], products: Product[], prefs
           score: r.score,
           matched: r.matching_notes,
           reasons,
-          percent: Math.min(98, Math.round(46 + (max ? r.score / max : 0) * 52)),
+          percent: r.match ?? Math.min(98, Math.round(46 + (max ? r.score / max : 0) * 52)),
         },
       ];
     })

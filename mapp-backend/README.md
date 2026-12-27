@@ -26,9 +26,9 @@ mapp-backend/
 
 ## Setup
 
-1. Use Node.js 18 or newer.
+1. Use Node.js 22 or newer.
 2. From `mapp-backend`, run `npm install`.
-3. Copy `.env.example` to `.env` and set `PORT`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`. Never commit `.env`; the service-role key stays on the server.
+3. Copy `.env.example` to `.env` and set `PORT`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`. Never commit `.env`; the service-role key stays on the server. Optionally set `GEMINI_API_KEY` (and `GEMINI_MODEL`) to let Google Gemini choose and explain the advisor's recommendations; without it, or when Gemini fails, the rule-based ranking answers.
 4. Set up the Supabase database once in the SQL editor: run `database/schema.sql` (tables, RLS and the public `product-images` Storage bucket), then `database/seed.sql`. Upload perfume photos to the bucket as `naslovne/<slug>.jpg` (and optional `galerija/<slug>-1.jpg`, `-2.jpg`, ...), then run `database/images.sql` to link them; photos can also be added later in the app's admin panel. This API does not create or alter the database schema.
 5. Promote a trusted account to administrator in the Supabase SQL editor:
 
@@ -97,7 +97,7 @@ All responses use `{ "success": true, "data": ... }` or `{ "success": false, "me
 | GET | `/api/admin/reviews` | Admin | List reviews, optionally filter approval |
 | PATCH | `/api/admin/reviews/:id/approve` | Admin | Approve review |
 | DELETE | `/api/admin/reviews/:id` | Admin | Delete review |
-| POST | `/api/recommendations` | Optional Auth | Deterministic recommendations; save when signed in |
+| POST | `/api/recommendations` | Optional Auth | Recommendations by Gemini (`source: "ai"`) or by rules (`source: "rules"`); save when signed in |
 | GET | `/api/recommendations/history` | Auth | Own recommendation history |
 
 Orders are created through `create_order_from_cart`; repeated `idempotency_key` values return the original order. Cart-empty and invalid-shipping/coupon errors return HTTP 400; unavailable items and insufficient stock return HTTP 409.
