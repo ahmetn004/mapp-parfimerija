@@ -307,6 +307,14 @@ export type ApiRecommendation = {
   match?: number;
   suitable_variant: { id: string; size_label: string; price_cents: number };
 };
+/** POST /recommendations/chat */
+export type ApiChatMessage = { role: "user" | "assistant"; text: string; product_ids?: string[] };
+export type ApiChatAnswer = {
+  /** What was said in a voice message; empty for text. */
+  heard: string;
+  reply: string;
+  items: { product_id: string; variant_id: string; reason: string }[];
+};
 export type ApiRecommendations = {
   items: ApiRecommendation[];
   source?: "ai" | "rules";

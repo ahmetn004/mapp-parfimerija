@@ -98,6 +98,7 @@ All responses use `{ "success": true, "data": ... }` or `{ "success": false, "me
 | PATCH | `/api/admin/reviews/:id/approve` | Admin | Approve review |
 | DELETE | `/api/admin/reviews/:id` | Admin | Delete review |
 | POST | `/api/recommendations` | Optional Auth | Recommendations by Gemini (`source: "ai"`) or by rules (`source: "rules"`); save when signed in |
+| POST | `/api/recommendations/chat` | Public | One turn of the advisor chat with Gemini: JSON `{ messages }`, or multipart with `messages` as a JSON string and a spoken last message in `audio` (up to 3 MB). Returns `{ heard, reply, items }`; 503 when Gemini is unavailable |
 | GET | `/api/recommendations/history` | Auth | Own recommendation history |
 
 Orders are created through `create_order_from_cart`; repeated `idempotency_key` values return the original order. Cart-empty and invalid-shipping/coupon errors return HTTP 400; unavailable items and insufficient stock return HTTP 409.

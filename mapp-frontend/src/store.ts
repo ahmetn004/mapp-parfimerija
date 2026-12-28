@@ -1,4 +1,4 @@
-import { createContext, useContext } from "react";
+import { createContext, useContext, type Dispatch, type SetStateAction } from "react";
 import type { User } from "./api";
 import type {
   CartLine,
@@ -49,7 +49,26 @@ export type Advisor = {
   phase: "form" | "thinking" | "results";
   prefs: Prefs;
   result?: AdvisorResult;
+  /** The questionnaire is open instead of the chat. */
+  quiz?: boolean;
 };
+/** One bubble of the advisor chat; kept while the app is open, never saved. */
+export type ChatMessage = {
+  id: number;
+  role: "user" | "assistant";
+  text: string;
+  /** Sent by voice: text is what the AI heard. */
+  voice?: boolean;
+  picks?: { productId: string; variantId: string; reason: string }[];
+};
+export type Chat = {
+  messages: ChatMessage[];
+  status: "idle" | "waiting" | "error";
+  error?: string;
+  /** The recording waiting for an answer, kept for a retry. */
+  voiceUri?: string;
+};
+export const emptyChat: Chat = { messages: [], status: "idle" };
 
 export type Store = {
   route: Route;
@@ -105,6 +124,8 @@ export type Store = {
   logout: () => Promise<void>;
   advisor: Advisor;
   setAdvisor: (a: Advisor) => void;
+  chat: Chat;
+  setChat: Dispatch<SetStateAction<Chat>>;
   catalogFilter: string;
   setCatalogFilter: (f: string) => void;
   adminTab: number;

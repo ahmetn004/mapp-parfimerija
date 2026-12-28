@@ -1,6 +1,6 @@
 const { supabaseAdmin, supabaseAnon, createAuthClient } = require('../config/supabase');
 const ApiError = require('../utils/ApiError');
-const { pickPerfumes } = require('./gemini');
+const { pickPerfumes, chatAboutPerfumes } = require('./gemini');
 
 const PRODUCT_SELECT = '*, brand:brands(id,name,slug,country,logo_url), product_categories(category:categories(id,name,slug)), product_variants(*)';
 const ACTIVE_PRODUCT_SELECT = '*, brand:brands(id,name,slug,country,logo_url), product_categories(category:categories(id,name,slug)), product_variants(*)';
@@ -535,6 +535,14 @@ const api = {
       }));
     }
     return { items, source, message: items.length ? undefined : 'No products match your preferences right now.' };
+  },
+  advisorChat: async ({ body, file }) => {
+    if (!file && body.messages.at(-1)?.role !== 'user') throw new ApiError(400, 'The last message must be from the user');
+    const products = check(await supabaseAdmin.from('products').select('*, brand:brands(name), product_variants(*)')
+      .eq('is_active', true).order('id'));
+    const answer = await chatAboutPerfumes(body.messages, file, products);
+    if (!answer) throw new ApiError(503, 'AI advisor is unavailable');
+    return answer;
   },
   recommendationHistory: async ({ user }) => check(await supabaseAdmin.from('ai_recommendations').select('*')
     .eq('user_id', user.id).order('created_at', { ascending: false })),

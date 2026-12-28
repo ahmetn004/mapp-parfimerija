@@ -318,11 +318,11 @@ function AdvisorPromo() {
           accent={t.accent}
         />
         <Text style={t.sub}>
-          Odaberi omiljene note, priliku i budžet. Za nekoliko sekundi dobijaš tri personalizovana
-          prijedloga.
+          Napiši ili reci kakav miris tražiš. Savjetnik poznaje našu ponudu i predlaže ono što
+          imamo na stanju.
         </Text>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-          <Text style={[t.label, { color: c.gold }]}>Započni kviz</Text>
+          <Text style={[t.label, { color: c.gold }]}>Započni razgovor</Text>
           <ArrowRight size={17} color={c.gold} />
         </View>
       </Press>

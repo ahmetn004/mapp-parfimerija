@@ -7,7 +7,7 @@ export const OWNER = {
   address: "Sjenica, Srbija",
   email: "ahmet.nisic@gmail.com",
 };
-const UPDATED = "27. 12. 2026.";
+const UPDATED = "28. 12. 2026.";
 
 export type LegalId = "terms" | "privacy" | "eula";
 export type LegalDoc = {
@@ -76,7 +76,7 @@ export const legalDocs: Record<LegalId, LegalDoc> = {
       {
         title: "AI savjetnik",
         body: [
-          "Preporuke pravi Google Gemini, a kada on nije dostupan, obično bodovanje prema tvojim odgovorima. Preporuke mogu biti netačne i služe samo kao pomoć pri izboru.",
+          "U razgovoru i kvizu odgovara Google Gemini. Kada on nije dostupan, kviz koristi obično bodovanje prema tvojim odgovorima. Preporuke mogu biti netačne i služe samo kao pomoć pri izboru.",
           "AI savjetnik ne daje savjete o alergijama i zdravlju. Ako imaš alergiju ili osjetljivu kožu, prije kupovine provjeri sastav parfema kod proizvođača.",
         ],
       },
@@ -116,9 +116,9 @@ export const legalDocs: Record<LegalId, LegalDoc> = {
           "- Račun: ime i prezime, email, lozinka i telefon ako ga uneseš. Lozinka se čuva samo kao hash, pa je ne možemo pročitati.",
           "- Narudžbe: ime, email, telefon, adresa za dostavu, napomena, naručeni proizvodi, iznos i status.",
           "- Korpa i omiljeni: ako imaš račun, čuvaju se uz njega. Ako nemaš, ostaju samo na tvom uređaju.",
-          "- AI savjetnik: odabrane note, prilika, godišnje doba, spol za koji biraš miris i budžet.",
+          "- AI savjetnik: poruke koje napišeš ili izgovoriš, a u kvizu odabrane note, prilika, godišnje doba, spol za koji biraš miris i budžet.",
           "- Tehnički podaci: IP adresa i osnovni podaci o zahtjevu, koje server prima pri svakoj vezi s internetom.",
-          "Ne koristimo reklame ni alate za praćenje i analitiku. Aplikacija ne traži tvoju lokaciju, kontakte, kameru ni mikrofon. Galeriju koristi samo administrator kada dodaje fotografije proizvoda.",
+          "Ne koristimo reklame ni alate za praćenje i analitiku. Aplikacija ne traži tvoju lokaciju, kontakte ni kameru. Mikrofon traži tek kada želiš govoriti AI savjetniku, a možeš ga odbiti i pisati. Galeriju koristi samo administrator kada dodaje fotografije proizvoda.",
         ],
       },
       {
@@ -134,7 +134,8 @@ export const legalDocs: Record<LegalId, LegalDoc> = {
       {
         title: "AI savjetnik i Google Gemini",
         body: [
-          "Kada zatražiš preporuku, naš server Googleovoj usluzi Gemini šalje note iz tvog izbora, priliku, godišnje doba, spol za koji biraš miris i podatke o parfemima iz ponude. Ne šalje tvoje ime, email, telefon, adresu ni narudžbe.",
+          "Kada razgovaraš sa savjetnikom, naš server Googleovoj usluzi Gemini šalje tvoje poruke, glasovni snimak ako si govorio/la i podatke o parfemima iz ponude. Iz kviza šalje odabrane note, priliku, godišnje doba i spol za koji biraš miris. Ne dodaje tvoje ime, email, telefon, adresu ni narudžbe, zato ih nemoj ni sam/a pisati ili izgovarati.",
+          "Snimanje počinje tek kada dodirneš mikrofon i traje najviše jednu minutu. Razgovor i snimak ne čuvamo na serveru. Razgovor nestaje kada zatvoriš aplikaciju, a privremena kopija snimka može ostati u kešu telefona dok je sistem ne obriše.",
           "Google poslane podatke može koristiti za razvoj svojih proizvoda, a mogu ih pregledati i ljudi koji za njega rade. Ako to ne želiš, nemoj koristiti AI savjetnika. Katalog i kupovina rade i bez njega.",
         ],
       },
@@ -142,7 +143,7 @@ export const legalDocs: Record<LegalId, LegalDoc> = {
         title: "Kome dajemo podatke",
         body: [
           "- Supabase: baza podataka i prijava korisnika",
-          "- Google: samo odgovori iz AI savjetnika, kako je gore opisano",
+          "- Google: samo poruke, snimci i odgovori iz AI savjetnika, kako je gore opisano",
           "- kurirska služba: ime, telefon i adresa, da ti dostavi paket",
           "- nadležni organi: samo kada nas na to obavezuje zakon",
           "Podatke ne prodajemo. Supabase i Google ih mogu obrađivati izvan Srbije.",

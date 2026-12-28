@@ -59,6 +59,9 @@ const known: Record<string, string> = {
   "Image must be 5 MB or smaller": "Slika mora biti manja od 5 MB.",
   "Only JPEG, PNG, and WebP images are allowed": "Dozvoljene su samo JPEG, PNG i WebP slike.",
   "Image file is required": "Odaberi sliku.",
+  "AI advisor is unavailable": "AI savjetnik je trenutno zauzet. Pokušaj ponovo za koji trenutak.",
+  "Audio message is too long": "Glasovna poruka je preduga. Pošalji kraću.",
+  "Unsupported audio format": "Ovaj uređaj snima u formatu koji ne podržavamo. Napiši poruku.",
   "A record with these values already exists":
     "Zapis s ovim podacima već postoji (npr. isti SKU, slug ili naziv).",
   "The operation conflicts with related records":

@@ -6,6 +6,7 @@ import {
   Briefcase,
   Check,
   Gem,
+  MessageCircle,
   Moon,
   RotateCcw,
   SearchX,
@@ -41,6 +42,7 @@ import {
 import { useStore, type AdvisorResult } from "../store";
 import { c, PAD, sans, sansW, serif, t } from "../theme";
 import { Button, Chip, Empty, Photo } from "../ui";
+import { Chat } from "./chat";
 
 const MAX_NOTES = 6;
 const occasionCards = [
@@ -89,6 +91,7 @@ async function findMatches(prefs: Prefs, products: Product[]): Promise<AdvisorRe
   }
 }
 
+/** The advisor tab: the chat, or the questionnaire when it was opened from there. */
 export function Advisor() {
   const { advisor, setAdvisor, catalog, reloadCatalog } = useStore();
   // Recommendations point at catalog products, so the catalog has to be there first.
@@ -102,6 +105,7 @@ export function Advisor() {
         )}
       </Screen>
     );
+  if (!advisor.quiz) return <Chat />;
   if (advisor.phase === "thinking")
     return (
       <Thinking
@@ -111,6 +115,18 @@ export function Advisor() {
     );
   if (advisor.phase === "results") return <Results />;
   return <Wizard />;
+}
+
+function ToChat() {
+  const { advisor, setAdvisor } = useStore();
+  return (
+    <Chip
+      label="Chat"
+      icon={MessageCircle}
+      selected={false}
+      onPress={() => setAdvisor({ ...advisor, quiz: false })}
+    />
+  );
 }
 
 function Wizard() {
@@ -147,9 +163,10 @@ function Wizard() {
           >
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
               <Sparkles size={15} color={c.gold} />
-              <Text style={t.eyebrow}>AI savjetnik</Text>
+              <Text style={t.eyebrow}>Kviz</Text>
+              <Text style={t.small}>· korak {step + 1} od 4</Text>
             </View>
-            <Text style={t.small}>Korak {step + 1} od 4</Text>
+            <ToChat />
           </View>
           <View style={{ height: 3, borderRadius: 2, backgroundColor: c.line, overflow: "hidden" }}>
             <Animated.View
@@ -515,13 +532,14 @@ function Results() {
   // The result comes from the thinking screen; ranked here only if it is missing.
   const result = advisor.result ?? { matches: recommend(products, prefs), source: "local" };
   const { matches } = result;
-  const restart = () => setAdvisor({ step: 0, phase: "form", prefs: defaultPrefs });
+  const restart = () => setAdvisor({ step: 0, phase: "form", prefs: defaultPrefs, quiz: true });
   return (
     <Screen contentStyle={{ padding: PAD, paddingTop: 24, paddingBottom: 40, gap: 22 }}>
       <View style={{ gap: 12 }}>
         <Appear style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
           <Sparkles size={15} color={c.gold} />
-          <Text style={t.eyebrow}>Tvoje preporuke</Text>
+          <Text style={[t.eyebrow, { flex: 1 }]}>Tvoje preporuke</Text>
+          <ToChat />
         </Appear>
         <RevealText
           text={matches.length ? "Mirisi stvoreni *za* *tebe*" : "Nismo našli *savršen* *spoj*"}

@@ -42,7 +42,14 @@
         {
           "photosPermission": "Dekantce koristi galeriju da admin doda fotografije parfema.",
           "cameraPermission": false,
-          "microphonePermission": false
+          "microphonePermission": "Dekantce koristi mikrofon da AI savjetniku možeš govoriti umjesto pisanja."
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Dekantce koristi mikrofon da AI savjetniku možeš govoriti umjesto pisanja.",
+          "enableBackgroundPlayback": false
         }
       ]
     ],

@@ -31,7 +31,9 @@ import {
 } from "./screens/shop";
 import {
   StoreCtx,
+  emptyChat,
   type Advisor as AdvisorState,
+  type Chat,
   type Load,
   type Route,
   type RouteName,
@@ -75,6 +77,7 @@ export default function App() {
     phase: "form",
     prefs: defaultPrefs,
   });
+  const [chat, setChat] = useState<Chat>(emptyChat);
   const [catalogFilter, setCatalogFilter] = useState("Sve");
   const [adminTab, setAdminTab] = useState(0);
   const [toastMessage, setToastMessage] = useState({ text: "", key: 0 });
@@ -272,6 +275,8 @@ export default function App() {
     },
     advisor,
     setAdvisor,
+    chat,
+    setChat,
     catalogFilter,
     setCatalogFilter,
     adminTab,

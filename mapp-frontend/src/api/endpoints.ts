@@ -34,6 +34,8 @@ import type {
   ApiProductImage,
   ApiProductQuery,
   ApiProfile,
+  ApiChatAnswer,
+  ApiChatMessage,
   ApiRecommendations,
   ApiReview,
   ApiSession,
@@ -184,6 +186,29 @@ export const recommendations = async (prefs: Prefs, products: Product[]) => {
   const source: "ai" | "server" = r.source === "ai" ? "ai" : "server";
   return { matches: toMatches(r.items, products, prefs), source };
 };
+
+/**
+ * One turn of the advisor chat. `voiceUri` is a recorded last message; otherwise the last of
+ * `messages` is the question. Anonymous: the conversation is not tied to the account.
+ */
+export async function chat(messages: ApiChatMessage[], voiceUri?: string) {
+  // Gemini may need up to 20 s when it is busy.
+  const timeoutMs = 30_000;
+  if (!voiceUri) return post<ApiChatAnswer>("/recommendations/chat", { messages }, { timeoutMs });
+  const form = new FormData();
+  form.append("messages", JSON.stringify(messages));
+  if (Platform.OS === "web") {
+    const blob = await (await fetch(voiceUri)).blob();
+    form.append("audio", blob, blob.type.includes("mp4") ? "voice.m4a" : "voice.webm");
+  } else {
+    form.append("audio", {
+      uri: voiceUri,
+      name: "voice.m4a",
+      type: "audio/m4a",
+    } as unknown as Blob);
+  }
+  return request<ApiChatAnswer>("POST", "/recommendations/chat", { form, timeoutMs });
+}
 
 /* ---------- Admin (token with profiles.role = 'admin') ---------- */
 

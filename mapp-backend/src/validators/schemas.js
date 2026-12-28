@@ -140,4 +140,17 @@ module.exports = {
     preferred_notes: z.array(z.string()).optional(), max_price_cents: z.number().int().nonnegative().optional(),
     occasion: z.string().optional(), season: z.string().optional(), intensity: z.string().optional(),
   }),
+  // In a multipart request (voice message) "messages" arrives as a JSON string.
+  advisorChat: z.object({
+    messages: z.preprocess((value) => {
+      if (typeof value !== 'string') return value;
+      try {
+        return JSON.parse(value);
+      } catch {
+        return undefined;
+      }
+    }, z.array(z.object({
+      role: z.enum(['user', 'assistant']), text: z.string().min(1).max(1500), product_ids: z.array(uuid).max(3).optional(),
+    })).max(20)),
+  }),
 };

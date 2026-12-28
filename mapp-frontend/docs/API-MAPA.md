@@ -170,6 +170,7 @@ Query za `GET /api/products`:
 | Metoda | Putanja | Pristup | Ulaz | Odgovor |
 |---|---|---|---|---|
 | POST | `/api/recommendations` | A? | `{ fragrance_family?, gender?, preferred_notes?: string[], max_price_cents?, occasion?, season?, intensity? }` | `{ items: Recommendation[] (do 5), message? }` |
+| POST | `/api/recommendations/chat` | — | `{ messages: { role, text, product_ids? }[] }`, ili multipart `messages` (JSON) + `audio` | `{ heard, reply, items: { product_id, variant_id, reason }[] }`, 503 kad Gemini ne odgovara |
 | GET | `/api/recommendations/history` | A | — | redovi iz `ai_recommendations` |
 
 - Algoritam je **deterministički, bez AI servisa**: porodica mirisa +4, pol +2, svaka nota +2, a zadat budžet +1. U obzir ulaze samo proizvodi s aktivnom varijantom na stanju u okviru budžeta.
