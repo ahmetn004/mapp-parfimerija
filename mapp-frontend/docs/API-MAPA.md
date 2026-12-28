@@ -348,7 +348,7 @@ Rute s tokenom i rute koje mijenjaju podatke **nisu pozivane**.
 | Admin: plaćeno / neplaćeno | `PATCH /api/admin/orders/:id/payment-status` | Ova funkcija je nova u odnosu na opis aplikacije. |
 | Admin: izmjena ili brisanje narudžbe | `PUT` / `DELETE /api/admin/orders/:id` | Brisanje je moguće samo za `cancelled`. |
 | Admin: lista parfema | `GET /api/admin/products` | Uključuje neaktivne. Nema paginacije ni galerije; za galeriju treba `GET /api/products/:id`, koji radi samo za aktivne. |
-| Admin: dodaj parfem | `POST /api/admin/products` | Obavezni su `brand_id` (UUID postojećeg brenda) i varijante sa `sku`. Cijene su u centima. |
+| Admin: dodaj parfem | `POST /api/admin/products` | Obavezni su `brand_id` (UUID postojećeg brenda) i varijante sa `sku`. Brend se u aplikaciji upisuje; ako ne postoji, prvo se šalje `POST /api/admin/brands`. Cijene su u centima. |
 | Admin: izmijeni parfem | `PUT /api/admin/products/:id` + rute za varijante | Varijante se mijenjaju posebnim rutama. |
 | Admin: sakrij / prikaži | `PATCH /api/admin/products/:id/status` | |
 | Admin: obriši | `DELETE /api/admin/products/:id` | Proizvod iz narudžbi se samo sakriva (soft-delete), pa poruka treba to razlikovati. |

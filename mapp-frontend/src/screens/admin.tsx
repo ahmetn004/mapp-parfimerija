@@ -1161,6 +1161,9 @@ const skuPart = (s: string) =>
     .toUpperCase()
     .replace(/[^A-Z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
+/** The typed name's existing brand; case, accents and spacing do not matter ("creed" is Creed). */
+const findBrand = (brands: Brand[], name: string) =>
+  brands.find((b) => skuPart(b.name) === skuPart(name));
 const splitNotes = (text: string) =>
   Array.from(
     new Set(
@@ -1317,7 +1320,11 @@ export function ProductEditor({ id }: { id: string }) {
 
   function build(): Product | string {
     const name = draft.name.trim();
-    if (!draft.brandId) return "Izaberi brend.";
+    const typed = draft.brand.trim().replace(/\s+/g, " ");
+    if (!typed) return "Upiši brend.";
+    // The backend makes the brand's slug from these characters.
+    if (!skuPart(typed)) return "Naziv brenda mora imati barem jedno latinično slovo ili broj.";
+    const brand = findBrand(brands, typed);
     if (!name) return "Unesi naziv parfema.";
     const pyramid = {
       top: splitNotes(notes.top),
@@ -1327,9 +1334,7 @@ export function ProductEditor({ id }: { id: string }) {
     const all = Array.from(new Set([...pyramid.top, ...pyramid.heart, ...pyramid.base]));
     if (!all.length) return "Unesi barem jednu mirisnu notu.";
     if (!variants.length) return "Dodaj barem jednu veličinu.";
-    const base = skuPart(
-      `${brands.find((b) => b.id === draft.brandId)?.name ?? draft.brand} ${name}`,
-    );
+    const base = skuPart(`${brand?.name ?? typed} ${name}`);
     const built: Variant[] = [];
     for (const d of variants) {
       const price = inputToCents(d.price);
@@ -1352,6 +1357,9 @@ export function ProductEditor({ id }: { id: string }) {
     }
     return {
       ...draft,
+      // Empty for a new brand: save() creates it first.
+      brandId: brand?.id ?? "",
+      brand: brand?.name ?? typed,
       name,
       description: draft.description.trim(),
       family: draft.family.trim(),
@@ -1375,6 +1383,14 @@ export function ProductEditor({ id }: { id: string }) {
     let step = "Podaci o parfemu";
     try {
       setSaving("Spremam podatke…");
+      if (!product.brandId) {
+        step = "Brend";
+        const brand = await api.admin.createBrand(product.brand);
+        // Known from now on, so a retry after a later error does not create it again.
+        setBrands((list) => [...list, brand]);
+        product.brandId = brand.id;
+        step = "Podaci o parfemu";
+      }
       if (!pid) {
         const created = await api.admin.createProduct(product);
         pid = created.id;
@@ -1499,6 +1515,11 @@ export function ProductEditor({ id }: { id: string }) {
         )}
       </Screen>
     );
+  const knownBrand = findBrand(brands, draft.brand);
+  // While a new name is being typed only the similar brands stay; otherwise all are offered.
+  const brandHints = knownBrand
+    ? brands
+    : brands.filter((b) => skuPart(b.name).includes(skuPart(draft.brand)));
   const missingSizes = standardSizes.filter((s) => !hasSize(variants, s));
   const editVariant = (i: number, p: Partial<VariantDraft> & { active?: boolean }) =>
     setVariants((list) =>
@@ -1721,16 +1742,26 @@ export function ProductEditor({ id }: { id: string }) {
 
       <Reveal style={{ gap: 12 }}>
         <Text style={t.eyebrow}>Brend</Text>
-        {brands.length === 0 ? (
-          <Text style={t.small}>Nema brendova u bazi. Dodaj brend prije parfema.</Text>
-        ) : (
+        <Field
+          label="Naziv brenda"
+          value={draft.brand}
+          onChangeText={(brand) => set({ brand })}
+          placeholder="npr. Creed"
+          autoCapitalize="words"
+        />
+        {!!draft.brand.trim() && !knownBrand && (
+          <Text style={t.small}>
+            Novi brend „{draft.brand.trim()}“ će biti dodan kada sačuvaš parfem.
+          </Text>
+        )}
+        {brandHints.length > 0 && (
           <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
-            {brands.map((b) => (
+            {brandHints.map((b) => (
               <Chip
                 key={b.id}
                 label={b.name}
-                selected={draft.brandId === b.id}
-                onPress={() => set({ brandId: b.id, brand: b.name })}
+                selected={knownBrand?.id === b.id}
+                onPress={() => set({ brand: b.name })}
               />
             ))}
           </View>

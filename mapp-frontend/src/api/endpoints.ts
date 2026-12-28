@@ -1,4 +1,5 @@
 // One function per mapp-backend route the app uses (docs/API-MAPA.md), returning app types.
+import { File } from "expo-file-system";
 import { Platform } from "react-native";
 import type { Customer, Prefs, Product, Status, PaymentStatus, Variant } from "../catalog";
 import {
@@ -188,6 +189,13 @@ export const recommendations = async (prefs: Prefs, products: Product[]) => {
 };
 
 /**
+ * A local file for FormData on the phone. Expo's fetch reads a part through bytes() and
+ * rejects React Native's { uri, name, type } descriptor ("Unsupported FormDataPart").
+ */
+const filePart = (uri: string, name: string, type: string) =>
+  ({ name, type, bytes: () => new File(uri).bytes() }) as unknown as Blob;
+
+/**
  * One turn of the advisor chat. `voiceUri` is a recorded last message; otherwise the last of
  * `messages` is the question. Anonymous: the conversation is not tied to the account.
  */
@@ -201,11 +209,7 @@ export async function chat(messages: ApiChatMessage[], voiceUri?: string) {
     const blob = await (await fetch(voiceUri)).blob();
     form.append("audio", blob, blob.type.includes("mp4") ? "voice.m4a" : "voice.webm");
   } else {
-    form.append("audio", {
-      uri: voiceUri,
-      name: "voice.m4a",
-      type: "audio/m4a",
-    } as unknown as Blob);
+    form.append("audio", filePart(voiceUri, "voice.m4a", "audio/m4a"));
   }
   return request<ApiChatAnswer>("POST", "/recommendations/chat", { form, timeoutMs });
 }
@@ -226,8 +230,7 @@ async function imageForm(file: ImageFile) {
     if (blob.size > MAX_IMAGE_BYTES) throw new ApiError("http", 400, "Image must be 5 MB or smaller");
     form.append("image", blob, `photo.${ext}`);
   } else {
-    // React Native's FormData takes a file descriptor instead of a Blob.
-    form.append("image", { uri: file.uri, name: `photo.${ext}`, type: file.mime } as unknown as Blob);
+    form.append("image", filePart(file.uri, `photo.${ext}`, file.mime));
   }
   return form;
 }
@@ -245,6 +248,7 @@ export const admin = {
   deleteOrder: (id: string) => del<{ id: string }>(`/admin/orders/${id}`, A),
 
   brands: async () => (await get<ApiBrand[]>("/admin/brands", A)).map(toBrand),
+  createBrand: async (name: string) => toBrand(await post<ApiBrand>("/admin/brands", { name }, A)),
   categories: async () => (await get<ApiCategory[]>("/admin/categories", A)).map(toCategory),
   /** All products, hidden ones included; no gallery (use catalog.product for that). */
   products: async () => (await get<ApiProduct[]>("/admin/products", A)).map(toProduct),
