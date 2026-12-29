@@ -51,7 +51,8 @@
           "microphonePermission": "Dekantce koristi mikrofon da AI savjetniku možeš govoriti umjesto pisanja.",
           "enableBackgroundPlayback": false
         }
-      ]
+      ],
+      "expo-asset"
     ],
     "backgroundColor": "#0a0908"
   }

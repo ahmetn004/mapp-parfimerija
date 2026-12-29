@@ -2,10 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Animated, ScrollView, Switch, Text, View } from "react-native";
 import {
   Check,
-  Eye,
-  EyeOff,
   ImagePlus,
-  Lock,
   LogOut,
   Mail,
   MapPin,
@@ -17,7 +14,6 @@ import {
   Replace,
   RotateCw,
   Search,
-  ShieldCheck,
   Star,
   Trash2,
   Truck,
@@ -59,112 +55,6 @@ import { c, PAD, sansW, serif, statusColor, t } from "../theme";
 import { Button, Chip, Empty, Field, IconButton, Photo, StatusBadge, TopBar } from "../ui";
 
 /* ---------- Login ---------- */
-
-export function AdminLogin() {
-  const { login, replace } = useStore();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [show, setShow] = useState(false);
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-  const shake = useRef(new Animated.Value(0)).current;
-  const fail = (message: string) => {
-    setError(message);
-    Animated.sequence(
-      [10, -10, 7, -7, 3, 0].map((toValue) =>
-        Animated.timing(shake, { toValue, duration: 55, useNativeDriver: native }),
-      ),
-    ).start();
-  };
-  async function submit() {
-    if (busy) return;
-    if (!email.trim() || !password) return fail("Unesi email i lozinku.");
-    setBusy(true);
-    setError("");
-    try {
-      // The backend decides: only profiles.role = 'admin' opens the panel (and admin routes).
-      const user = await login(email, password);
-      if (user.isAdmin) return replace({ name: "admin" });
-      setBusy(false);
-      fail("Ovaj nalog nema administratorska prava. Prijavljen si kao kupac.");
-    } catch (e) {
-      setBusy(false);
-      fail(errorMessage(e));
-    }
-  }
-  return (
-    <Screen header={<TopBar />} contentStyle={{ padding: PAD + 4, paddingTop: 36, gap: 18 }}>
-      <Appear
-        style={{
-          width: 76,
-          height: 76,
-          borderRadius: 38,
-          backgroundColor: c.goldSoft,
-          borderWidth: 1,
-          borderColor: c.goldLine,
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <ShieldCheck size={32} color={c.gold} strokeWidth={1.4} />
-      </Appear>
-      <View style={{ gap: 10 }}>
-        <Appear delay={120}>
-          <Text style={t.eyebrow}>Samo za administratore</Text>
-        </Appear>
-        <RevealText text={"Prijava u *admin* *panel*"} style={t.h1} accent={t.accent} delay={150} />
-        <Appear delay={400}>
-          <Text style={t.sub}>Upravljaj narudžbama, parfemima i fotografijama.</Text>
-        </Appear>
-      </View>
-      <Animated.View style={{ gap: 14, transform: [{ translateX: shake }] }}>
-        <Appear delay={500}>
-          <Field
-            label="Email"
-            icon={Mail}
-            value={email}
-            onChangeText={setEmail}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            placeholder="ime@primjer.com"
-          />
-        </Appear>
-        <Appear delay={600}>
-          <Field
-            label="Lozinka"
-            icon={Lock}
-            value={password}
-            onChangeText={setPassword}
-            secure={!show}
-            autoCapitalize="none"
-            right={
-              <Press
-                onPress={() => setShow(!show)}
-                accessibilityLabel={show ? "Sakrij lozinku" : "Prikaži lozinku"}
-                style={{ padding: 6 }}
-              >
-                {show ? <EyeOff size={19} color={c.muted} /> : <Eye size={19} color={c.muted} />}
-              </Press>
-            }
-          />
-        </Appear>
-        {!!error && (
-          <Text accessibilityLiveRegion="assertive" style={[t.small, { color: c.danger }]}>
-            {error}
-          </Text>
-        )}
-      </Animated.View>
-      <Appear delay={700}>
-        <Button
-          label={busy ? "Provjera…" : "Prijavi se"}
-          icon={busy ? undefined : Lock}
-          disabled={busy}
-          onPress={submit}
-        />
-      </Appear>
-    </Screen>
-  );
-}
 
 /* ---------- Shared ---------- */
 
@@ -1516,10 +1406,6 @@ export function ProductEditor({ id }: { id: string }) {
       </Screen>
     );
   const knownBrand = findBrand(brands, draft.brand);
-  // While a new name is being typed only the similar brands stay; otherwise all are offered.
-  const brandHints = knownBrand
-    ? brands
-    : brands.filter((b) => skuPart(b.name).includes(skuPart(draft.brand)));
   const missingSizes = standardSizes.filter((s) => !hasSize(variants, s));
   const editVariant = (i: number, p: Partial<VariantDraft> & { active?: boolean }) =>
     setVariants((list) =>
@@ -1753,18 +1639,6 @@ export function ProductEditor({ id }: { id: string }) {
           <Text style={t.small}>
             Novi brend „{draft.brand.trim()}“ će biti dodan kada sačuvaš parfem.
           </Text>
-        )}
-        {brandHints.length > 0 && (
-          <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
-            {brandHints.map((b) => (
-              <Chip
-                key={b.id}
-                label={b.name}
-                selected={knownBrand?.id === b.id}
-                onPress={() => set({ brand: b.name })}
-              />
-            ))}
-          </View>
         )}
       </Reveal>
 

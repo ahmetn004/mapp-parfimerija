@@ -10,6 +10,7 @@ import {
   MapPin,
   Minus,
   Package,
+  Pencil,
   Phone,
   Plus,
   Search,
@@ -26,7 +27,6 @@ import {
   XCircle,
 } from "lucide-react-native";
 import { api, errorMessage, isApiError } from "../api";
-import hero from "../images/hero.jpg";
 import {
   canCancel,
   daysLabel,
@@ -37,7 +37,6 @@ import {
   formatDate,
   fromPrice,
   genders,
-  imageSource,
   inStock,
   eur,
   newIdempotencyKey,
@@ -53,6 +52,7 @@ import {
   type Variant,
 } from "../catalog";
 import { legalDocs, type LegalId } from "../legal";
+import { PerfumeScene } from "../scene/PerfumeScene";
 import { ErrorState, Skeleton, SkeletonCards, SkeletonRows } from "../states";
 import {
   Appear,
@@ -69,7 +69,7 @@ import {
   useViewport,
 } from "../motion";
 import { useStore } from "../store";
-import { c, PAD, sansW, serif, serifItalic, t } from "../theme";
+import { c, PAD, sansW, serif, serifItalic, t, TAB_BAR } from "../theme";
 import {
   BagButton,
   Button,
@@ -91,7 +91,7 @@ import { Legal, LegalLink } from "./legal";
 
 function HomeHeader() {
   const y = useScrollY()!;
-  const { tab } = useStore();
+  const { tab, admin } = useStore();
   const solid = y.interpolate({
     inputRange: [40, 160],
     outputRange: [0, 1],
@@ -123,7 +123,8 @@ function HomeHeader() {
       >
         <IconButton icon={Search} glass label="Pretraga" onPress={() => tab("catalog")} />
         <Logo />
-        <BagButton glass />
+        {/* Keeps the logo centered when there is no cart. */}
+        {admin ? <View style={{ width: 44 }} /> : <BagButton glass />}
       </View>
     </View>
   );
@@ -146,11 +147,17 @@ function decantSizes(products: Product[]) {
   };
 }
 
+const HERO_TOP = 80;
+const HERO_BOTTOM = 22;
+
 function Hero({ eyebrow }: { eyebrow: string }) {
   const y = useScrollY()!;
   const { width, height } = useViewport();
-  const { tab } = useStore();
-  const h = Math.round(Math.max(560, height * 0.84));
+  const { tab, introDone } = useStore();
+  // Exactly the space above the tab bar: the bottles and both buttons are seen without scrolling.
+  const h = Math.max(500, Math.round(height - TAB_BAR));
+  // Measured, so the bottles always stand in the space the texts leave free.
+  const [text, setText] = useState({ top: 140, bottom: 160 });
   const imageY = y.interpolate({
     inputRange: [-200, 0, h],
     outputRange: [-100, 0, h * 0.42],
@@ -173,27 +180,42 @@ function Hero({ eyebrow }: { eyebrow: string }) {
   });
   return (
     <View style={{ height: h, overflow: "hidden" }}>
-      <Animated.Image
-        source={imageSource(hero)}
-        resizeMode="cover"
+      <Animated.View
         style={{
           position: "absolute",
           top: 0,
           left: 0,
-          width,
-          height: h,
           transform: [{ translateY: imageY }, { scale }],
         }}
-      />
-      <Fade height={170} reverse style={{ position: "absolute", top: 0, left: 0, right: 0 }} />
-      <Fade height={h * 0.42} style={{ position: "absolute", bottom: 0, left: 0, right: 0 }} />
+      >
+        <PerfumeScene
+          width={width}
+          height={h}
+          top={HERO_TOP + text.top + 6}
+          bottom={h - HERO_BOTTOM - text.bottom - 30}
+          play={introDone}
+        />
+      </Animated.View>
+      {/* Dark behind the lower text, so the reflections never run into the letters. */}
+      <View
+        pointerEvents="none"
+        style={{ position: "absolute", bottom: 0, left: 0, right: 0 }}
+      >
+        <Fade height={56} />
+        <View style={{ height: HERO_BOTTOM + text.bottom - 6, backgroundColor: c.bg }} />
+      </View>
       <Animated.View
+        pointerEvents="none"
+        onLayout={(e) => {
+          const top = Math.round(e.nativeEvent.layout.height);
+          setText((x) => (x.top === top ? x : { ...x, top }));
+        }}
         style={{
           position: "absolute",
-          top: 104,
+          top: HERO_TOP,
           left: PAD + 4,
           right: PAD,
-          gap: 16,
+          gap: 12,
           opacity: fadeOut,
           transform: [{ translateY: lift }],
         }}
@@ -202,7 +224,7 @@ function Hero({ eyebrow }: { eyebrow: string }) {
           <Text style={t.eyebrow}>{eyebrow}</Text>
         </Appear>
         <RevealText
-          text={"Pronađi svoj\n*potpisni* *miris*"}
+          text={"Pronađi svoj\n*signature* *scent*"}
           style={[t.display, { fontSize: 50, lineHeight: 54 }]}
           accent={t.accent}
           delay={420}
@@ -210,9 +232,14 @@ function Hero({ eyebrow }: { eyebrow: string }) {
         />
       </Animated.View>
       <Animated.View
+        pointerEvents="box-none"
+        onLayout={(e) => {
+          const bottom = Math.round(e.nativeEvent.layout.height);
+          setText((x) => (x.bottom === bottom ? x : { ...x, bottom }));
+        }}
         style={{
           position: "absolute",
-          bottom: 26,
+          bottom: HERO_BOTTOM,
           left: PAD,
           right: PAD,
           gap: 18,
@@ -220,22 +247,23 @@ function Hero({ eyebrow }: { eyebrow: string }) {
         }}
       >
         <Appear delay={1000}>
-          <Text style={[t.sub, { color: "#cfc6be", maxWidth: 300 }]}>
+          <Text
+            style={[
+              t.sub,
+              { color: c.text, fontFamily: sansW("600"), fontSize: 16, lineHeight: 23 },
+            ]}
+          >
             Probaj luksuzne mirise u dekantima prije nego što se zaljubiš u punu bočicu.
           </Text>
         </Appear>
         <Appear delay={1200} style={{ flexDirection: "row", gap: 10 }}>
+          <Button label="Katalog" onPress={() => tab("catalog")} style={{ flex: 1 }} />
           <Button
             label="AI savjetnik"
             icon={Sparkles}
-            onPress={() => tab("ai")}
-            style={{ flex: 1 }}
-          />
-          <Button
-            label="Katalog"
             variant="ghost"
-            onPress={() => tab("catalog")}
-            style={{ flex: 1, backgroundColor: "rgba(10,9,8,0.5)" }}
+            onPress={() => tab("ai")}
+            style={{ flex: 1.35, backgroundColor: "rgba(10,9,8,0.5)" }}
           />
         </Appear>
       </Animated.View>
@@ -458,23 +486,6 @@ export function Home() {
         ))}
       </View>
 
-      <View style={{ paddingTop: 56 }}>
-        <AdvisorPromo />
-      </View>
-
-      <View style={{ paddingTop: 56, paddingHorizontal: PAD + 6, gap: 14 }}>
-        <RevealText
-          center
-          text={"„Parfem je najintenzivniji *oblik* *sjećanja.*“"}
-          style={[t.h1, { fontSize: 32, lineHeight: 38, textAlign: "center" }]}
-          accent={t.accent}
-          stagger={80}
-        />
-        <Reveal delay={300} style={{ alignItems: "center" }}>
-          <Text style={[t.small, { letterSpacing: 1.6 }]}>JEAN-PAUL GUERLAIN</Text>
-        </Reveal>
-      </View>
-
       <View style={{ paddingTop: 56, gap: 22 }}>
         <SectionTitle
           eyebrow="Kolekcija"
@@ -491,6 +502,23 @@ export function Home() {
         ) : (
           <Empty icon={Search} title="Katalog je prazan" text="Uskoro dodajemo nove mirise." />
         )}
+      </View>
+
+      <View style={{ paddingTop: 56 }}>
+        <AdvisorPromo />
+      </View>
+
+      <View style={{ paddingTop: 56, paddingHorizontal: PAD + 6, gap: 14 }}>
+        <RevealText
+          center
+          text={"„Parfem je najintenzivniji *oblik* *sjećanja.*“"}
+          style={[t.h1, { fontSize: 32, lineHeight: 38, textAlign: "center" }]}
+          accent={t.accent}
+          stagger={80}
+        />
+        <Reveal delay={300} style={{ alignItems: "center" }}>
+          <Text style={[t.small, { letterSpacing: 1.6 }]}>JEAN-PAUL GUERLAIN</Text>
+        </Reveal>
       </View>
     </Screen>
   );
@@ -587,26 +615,57 @@ export function Catalog() {
           ))}
         </ScrollView>
       </Appear>
-      <Appear
-        delay={330}
-        style={{
-          flexDirection: "row",
-          justifyContent: "space-between",
-          alignItems: "center",
-          paddingHorizontal: PAD,
-        }}
-      >
+      <Appear delay={330} style={{ paddingHorizontal: PAD, gap: 14 }}>
+        <View
+          accessibilityRole="radiogroup"
+          accessibilityLabel="Sortiranje"
+          style={{
+            flexDirection: "row",
+            padding: 4,
+            borderRadius: 16,
+            borderWidth: 1,
+            borderColor: c.line,
+            backgroundColor: c.surface,
+          }}
+        >
+          {sorts.map((x) => {
+            const on = x === sort;
+            return (
+              <Press
+                key={x}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: on }}
+                accessibilityLabel={x}
+                scale={0.96}
+                onPress={() => setSort(x)}
+                style={{
+                  flex: 1,
+                  height: 44,
+                  borderRadius: 12,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  backgroundColor: on ? c.goldSoft : "transparent",
+                }}
+              >
+                <Text
+                  numberOfLines={1}
+                  style={{
+                    fontSize: 12.5,
+                    fontFamily: sansW(on ? "700" : "500"),
+                    color: on ? c.gold : c.muted,
+                  }}
+                >
+                  {x}
+                </Text>
+              </Press>
+            );
+          })}
+        </View>
         <Text style={t.small}>
           {catalog.status === "ready"
             ? `${list.length} ${list.length === 1 ? "miris" : "mirisa"}`
             : " "}
         </Text>
-        <Press
-          accessibilityLabel={`Sortiranje: ${sort}`}
-          onPress={() => setSort(sorts[(sorts.indexOf(sort) + 1) % sorts.length])}
-        >
-          <Text style={[t.small, { color: c.gold, fontFamily: sansW("700") }]}>{sort} ↕</Text>
-        </Press>
       </Appear>
       {catalog.status === "loading" ? (
         <SkeletonCards count={6} />
@@ -635,7 +694,8 @@ export function Catalog() {
 /* ---------- Product ---------- */
 
 export function ProductScreen({ id }: { id: string }) {
-  const { products, catalog, shipping, favorites, toggleFav, addToCart, toast, back } = useStore();
+  const { products, catalog, shipping, favorites, toggleFav, addToCart, toast, back, go, admin } =
+    useStore();
   const { width } = useViewport();
   const [variantId, setVariantId] = useState("");
   const [page, setPage] = useState(0);
@@ -729,16 +789,18 @@ export function ProductScreen({ id }: { id: string }) {
           }}
         >
           <IconButton icon={ArrowLeft} label="Nazad" glass onPress={back} />
-          <View style={{ flexDirection: "row", gap: 10 }}>
-            <IconButton
-              icon={Heart}
-              glass
-              active={liked}
-              label={liked ? "Ukloni iz omiljenih" : "Dodaj u omiljene"}
-              onPress={() => toggleFav(p.id)}
-            />
-            <BagButton glass />
-          </View>
+          {!admin && (
+            <View style={{ flexDirection: "row", gap: 10 }}>
+              <IconButton
+                icon={Heart}
+                glass
+                active={liked}
+                label={liked ? "Ukloni iz omiljenih" : "Dodaj u omiljene"}
+                onPress={() => toggleFav(p.id)}
+              />
+              <BagButton glass />
+            </View>
+          )}
         </View>
       }
       footer={
@@ -762,17 +824,26 @@ export function ProductScreen({ id }: { id: string }) {
               <Text style={{ fontFamily: serif, fontSize: 28, color: c.text }}>{eur(v.price)}</Text>
             </View>
           )}
-          <Button
-            label={v && inStock(v) ? "Dodaj u korpu" : "Nema na stanju"}
-            icon={ShoppingBag}
-            style={{ flex: 1 }}
-            disabled={!v || !inStock(v)}
-            onPress={() => {
-              if (!v || !inStock(v)) return;
-              addToCart(v.id);
-              toast(`${p.name} · ${sizeName(v)} dodan u korpu`);
-            }}
-          />
+          {admin ? (
+            <Button
+              label="Uredi parfem"
+              icon={Pencil}
+              style={{ flex: 1 }}
+              onPress={() => go({ name: "adminProduct", id: p.id })}
+            />
+          ) : (
+            <Button
+              label={v && inStock(v) ? "Dodaj u korpu" : "Nema na stanju"}
+              icon={ShoppingBag}
+              style={{ flex: 1 }}
+              disabled={!v || !inStock(v)}
+              onPress={() => {
+                if (!v || !inStock(v)) return;
+                addToCart(v.id);
+                toast(`${p.name} · ${sizeName(v)} dodan u korpu`);
+              }}
+            />
+          )}
         </View>
       }
       contentStyle={{ paddingBottom: 40 }}
@@ -2027,7 +2098,7 @@ export function Profile() {
     cartCount,
     shipping,
   } = useStore();
-  const rows = [
+  const customerRows = [
     {
       icon: Package,
       label: "Moje narudžbe",
@@ -2047,6 +2118,10 @@ export function Profile() {
       on: () => go({ name: "cart" }),
     },
   ];
+  // An admin manages the shop and has no orders, favorites or cart.
+  const rows = admin
+    ? [{ icon: ShieldCheck, label: "Admin panel", meta: "", on: () => go({ name: "admin" }) }]
+    : customerRows;
   const perks = [
     [ShieldCheck, "Originalni parfemi", "Pretačemo isključivo iz originalnih bočica."],
     [Droplet, "Sterilni atomizeri", "Staklo s preciznim raspršivačem, spremno za torbu."],
@@ -2151,32 +2226,6 @@ export function Profile() {
           </Reveal>
         ))}
       </View>
-      <Reveal style={{ marginHorizontal: PAD }}>
-        <Press
-          scale={0.98}
-          onPress={() => go({ name: admin ? "admin" : "adminLogin" })}
-          accessibilityLabel="Admin panel"
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            gap: 14,
-            padding: 18,
-            borderRadius: 24,
-            backgroundColor: c.goldSoft,
-            borderWidth: 1,
-            borderColor: c.goldLine,
-          }}
-        >
-          <ShieldCheck size={20} color={c.gold} strokeWidth={1.6} />
-          <View style={{ flex: 1 }}>
-            <Text style={t.label}>Admin panel</Text>
-            <Text style={t.small}>
-              {admin ? "Prijavljen kao administrator" : "Potrebna prijava administratora"}
-            </Text>
-          </View>
-          <ChevronRight size={18} color={c.gold} />
-        </Press>
-      </Reveal>
       {signedIn && (
         <Reveal style={{ marginHorizontal: PAD }}>
           <Press

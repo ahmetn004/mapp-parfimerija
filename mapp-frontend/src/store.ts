@@ -26,7 +26,6 @@ export type RouteName =
   | "login"
   | "register"
   | "legal"
-  | "adminLogin"
   | "admin"
   | "adminOrder"
   | "adminProduct";
@@ -71,6 +70,8 @@ export type Chat = {
 export const emptyChat: Chat = { messages: [], status: "idle" };
 
 export type Store = {
+  /** The opening animation is over and the screen below it can be seen. */
+  introDone: boolean;
   route: Route;
   go: (r: Route) => void;
   back: () => void;
@@ -112,7 +113,10 @@ export type Store = {
   user: User | null;
   /** False until the saved session has been read at startup. */
   authReady: boolean;
-  /** True when the signed-in profile has role admin (the backend checks it again). */
+  /**
+   * True when the signed-in profile has role admin (the backend checks it again). An admin runs
+   * the shop and does not buy: no cart, favorites or orders of their own.
+   */
   admin: boolean;
   /** Throws ApiError (wrong password, no network…). */
   login: (email: string, password: string) => Promise<User>;

@@ -3,20 +3,28 @@ import {
   Animated,
   BackHandler,
   Platform,
-  Pressable,
   StatusBar,
   Text,
   View,
   useWindowDimensions,
 } from "react-native";
-import { CircleCheck, Heart, House, LayoutGrid, Sparkles, UserRound } from "lucide-react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import {
+  CircleCheck,
+  Heart,
+  House,
+  LayoutGrid,
+  ShieldCheck,
+  Sparkles,
+  UserRound,
+} from "lucide-react-native";
 import { api, errorMessage, isApiError, setAuthHandlers, type Session, type User } from "./api";
 import type { Category, Order, Product, ShippingMethod } from "./catalog";
-import { Press, ViewportCtx, isReduced, native, tween } from "./motion";
+import { Press, ViewportCtx, native, tween } from "./motion";
 import { Login, Register } from "./screens/account";
 import { Legal } from "./screens/legal";
 import { Advisor, defaultPrefs } from "./screens/advisor";
-import { AdminDashboard, AdminLogin, AdminOrder, ProductEditor } from "./screens/admin";
+import { AdminDashboard, AdminOrder, ProductEditor } from "./screens/admin";
 import {
   Cart,
   Catalog,
@@ -41,25 +49,34 @@ import {
 } from "./store";
 import { clearSession, loadSession, saveSession } from "./session";
 import { useShopState } from "./shopState";
-import { c, sansW, serif } from "./theme";
+import { Splash } from "./splash";
+import { c, sansW, TAB_BAR } from "./theme";
 
-const tabs: { name: RouteName; label: string; icon: typeof House }[] = [
+type Tab = { name: RouteName; label: string; icon: typeof House };
+const customerTabs: Tab[] = [
   { name: "home", label: "Početna", icon: House },
   { name: "catalog", label: "Katalog", icon: LayoutGrid },
   { name: "ai", label: "AI savjet", icon: Sparkles },
   { name: "favorites", label: "Omiljeni", icon: Heart },
   { name: "profile", label: "Profil", icon: UserRound },
 ];
+/** An admin does not buy: the panel takes the place of the favorites. */
+const adminTabs = customerTabs.map((t): Tab =>
+  t.name === "favorites" ? { name: "admin", label: "Admin", icon: ShieldCheck } : t,
+);
+const customerOnly: RouteName[] = ["favorites", "cart", "checkout", "success", "orders", "order"];
 
 export default function App() {
   const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const framed = Platform.OS === "web" && width >= 560;
   const viewport = {
     width: framed ? 400 : width,
-    height: framed ? Math.min(860, height - 52) : height,
+    // Without the notch and the home bar, which native.ts leaves free.
+    height: framed ? Math.min(860, height - 52) : height - insets.top - insets.bottom,
     top: 0,
   };
-  viewport.top = framed ? (height - viewport.height) / 2 : 0;
+  viewport.top = framed ? (height - viewport.height) / 2 : insets.top;
 
   const [stack, setStack] = useState<Route[]>([{ name: "home" }]);
   const [products, setProducts] = useState<Product[]>([]);
@@ -187,7 +204,7 @@ export default function App() {
         : [o, ...list],
     );
   // The customer's orders (first page of 50, newest first); items come with the detail.
-  const userId = user?.id;
+  const userId = user?.isAdmin ? undefined : user?.id;
   const loadOrders = useCallback(async () => {
     if (!userId) return;
     setOrdersLoad((l) => (l.status === "ready" ? l : { status: "loading" }));
@@ -217,6 +234,7 @@ export default function App() {
   }, [stack.length]);
 
   const store: Store = {
+    introDone: !splash,
     route,
     go: (r) => setStack((s) => [...s, r]),
     back,
@@ -284,10 +302,12 @@ export default function App() {
     toast,
   };
 
+  const tabs = user?.isAdmin ? adminTabs : customerTabs;
   const isAdminRoute = route.name.startsWith("admin");
   const showTabs = tabs.some((t) => t.name === route.name);
   const screen = (() => {
-    if (isAdminRoute && route.name !== "adminLogin" && !user?.isAdmin) return <AdminLogin />;
+    if (isAdminRoute && !user?.isAdmin) return <Login />;
+    if (user?.isAdmin && customerOnly.includes(route.name)) return <AdminDashboard />;
     const id = route.id ?? "";
     switch (route.name) {
       case "home":
@@ -320,8 +340,6 @@ export default function App() {
         return user ? <Orders /> : <Login returnTo="orders" />;
       case "order":
         return user ? <OrderDetail id={id} /> : <Login returnTo="orders" />;
-      case "adminLogin":
-        return user?.isAdmin ? <AdminDashboard /> : <AdminLogin />;
       case "admin":
         return <AdminDashboard />;
       case "adminOrder":
@@ -337,7 +355,7 @@ export default function App() {
       <View key={`${stack.length}-${route.name}-${route.id ?? ""}`} style={{ flex: 1 }}>
         {screen}
       </View>
-      {showTabs && <TabBar active={route.name} width={viewport.width} onTab={store.tab} />}
+      {showTabs && <TabBar tabs={tabs} active={route.name} width={viewport.width} onTab={store.tab} />}
       <Toast message={toastMessage} />
       {splash && <Splash onDone={() => setSplash(false)} />}
     </View>
@@ -386,10 +404,12 @@ export default function App() {
 }
 
 function TabBar({
+  tabs,
   active,
   width,
   onTab,
 }: {
+  tabs: Tab[];
   active: RouteName;
   width: number;
   onTab: (n: RouteName) => void;
@@ -414,7 +434,7 @@ function TabBar({
     <View
       accessibilityRole="tablist"
       style={{
-        height: 74,
+        height: TAB_BAR,
         flexDirection: "row",
         backgroundColor: c.surface,
         borderTopWidth: 1,
@@ -525,89 +545,6 @@ function Toast({ message }: { message: { text: string; key: number } }) {
           {message.text}
         </Text>
       </View>
-    </Animated.View>
-  );
-}
-
-function Splash({ onDone }: { onDone: () => void }) {
-  const letters = "Dekantce".split("");
-  const values = useRef(letters.map(() => new Animated.Value(0))).current;
-  const line = useRef(new Animated.Value(0)).current;
-  const out = useRef(new Animated.Value(1)).current;
-  const done = useRef(onDone);
-  done.current = onDone;
-  const finish = () =>
-    Animated.timing(out, {
-      toValue: 0,
-      duration: isReduced() ? 0 : 500,
-      useNativeDriver: native,
-    }).start(() => done.current());
-  useEffect(() => {
-    const a = Animated.sequence([
-      Animated.stagger(
-        isReduced() ? 0 : 120,
-        values.map((v) => tween(v, 1, 800)),
-      ),
-      tween(line, 1, 700),
-      Animated.delay(isReduced() ? 0 : 450),
-    ]);
-    a.start(({ finished }) => finished && finish());
-    return () => a.stop();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  return (
-    <Animated.View
-      style={{
-        position: "absolute",
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        backgroundColor: c.bg,
-        opacity: out,
-      }}
-    >
-      <Pressable
-        accessibilityLabel="Preskoči uvod"
-        onPress={finish}
-        style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 18 }}
-      >
-        <View style={{ flexDirection: "row" }}>
-          {letters.map((l, i) => (
-            <Animated.Text
-              key={i}
-              style={{
-                fontFamily: serif,
-                fontSize: 56,
-                color: c.text,
-                letterSpacing: 2,
-                opacity: values[i],
-                transform: [
-                  {
-                    translateY: values[i].interpolate({ inputRange: [0, 1], outputRange: [30, 0] }),
-                  },
-                ],
-              }}
-            >
-              {l}
-            </Animated.Text>
-          ))}
-        </View>
-        <Animated.View
-          style={{ width: 120, height: 1, backgroundColor: c.gold, transform: [{ scaleX: line }] }}
-        />
-        <Animated.Text
-          style={{
-            fontSize: 11,
-            letterSpacing: 4,
-            color: c.gold,
-            fontFamily: sansW("700"),
-            opacity: line,
-          }}
-        >
-          PARFEMI · DEKANTI
-        </Animated.Text>
-      </Pressable>
     </Animated.View>
   );
 }

@@ -1,5 +1,5 @@
 // Customer sign-in and registration through mapp-backend (/api/auth/login, /api/auth/register).
-// Same look as the admin login; after success the user returns to where they came from.
+// Admins sign in here too: the role on their profile opens the admin panel.
 import { useRef, useState } from "react";
 import { Animated, Text, View } from "react-native";
 import {
@@ -42,11 +42,12 @@ function useShake() {
 // Screens a guest is sent to sign in for, and returns to afterwards.
 const returnable: RouteName[] = ["checkout", "orders"];
 
-/** Where to go after signing in: the screen that asked for it, or back. */
+/** Where to go after signing in: an admin to the panel, others to the screen that asked for it, or back. */
 function useFinish(returnTo?: string) {
-  const { replace, back, toast } = useStore();
+  const { replace, back, reset, toast } = useStore();
   return (u: User) => {
     toast(`Zdravo, ${firstName(u)}!`);
+    if (u.isAdmin) return reset([{ name: "profile" }, { name: "admin" }]);
     const target = returnable.find((r) => r === returnTo);
     if (target) replace({ name: target });
     else back();

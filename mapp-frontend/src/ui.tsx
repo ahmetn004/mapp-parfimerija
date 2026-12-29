@@ -21,7 +21,7 @@ import {
 } from "./catalog";
 import { native, Press, Reveal, useViewport } from "./motion";
 import { useStore } from "./store";
-import { c, PAD, sans, sansW, serif, statusColor, t } from "./theme";
+import { c, PAD, sans, sansW, serifBold, statusColor, t } from "./theme";
 
 export const PHOTO_RATIO = 384 / 432;
 
@@ -129,7 +129,7 @@ export function IconButton({
 }
 
 export function BagButton({ glass = false }: { glass?: boolean }) {
-  const { cartCount, go } = useStore();
+  const { cartCount, go, admin } = useStore();
   const bump = useRef(new Animated.Value(1)).current;
   const first = useRef(true);
   useEffect(() => {
@@ -145,6 +145,7 @@ export function BagButton({ glass = false }: { glass?: boolean }) {
       bounciness: 14,
     }).start();
   }, [cartCount, bump]);
+  if (admin) return null;
   return (
     <View>
       <IconButton
@@ -490,7 +491,7 @@ export function ProductCard({
   delay?: number;
   priceLabel?: string;
 }) {
-  const { go, favorites, toggleFav } = useStore();
+  const { go, favorites, toggleFav, admin } = useStore();
   const liked = favorites.includes(product.id);
   return (
     <Reveal delay={delay} style={{ width }}>
@@ -551,16 +552,18 @@ export function ProductCard({
           </Text>
         </View>
       )}
-      <View style={{ position: "absolute", right: 8, top: 8 }}>
-        <IconButton
-          icon={Heart}
-          size={36}
-          glass
-          active={liked}
-          label={liked ? `Ukloni ${product.name} iz omiljenih` : `Dodaj ${product.name} u omiljene`}
-          onPress={() => toggleFav(product.id)}
-        />
-      </View>
+      {!admin && (
+        <View style={{ position: "absolute", right: 8, top: 8 }}>
+          <IconButton
+            icon={Heart}
+            size={36}
+            glass
+            active={liked}
+            label={liked ? `Ukloni ${product.name} iz omiljenih` : `Dodaj ${product.name} u omiljene`}
+            onPress={() => toggleFav(product.id)}
+          />
+        </View>
+      )}
     </Reveal>
   );
 }
@@ -589,10 +592,10 @@ export const Logo = ({ size = 30 }: { size?: number }) => (
   <Text
     accessibilityRole="header"
     style={{
-      fontFamily: serif,
+      fontFamily: serifBold,
       color: c.text,
       fontSize: size,
-      letterSpacing: size * 0.06,
+      letterSpacing: size * 0.026,
     }}
   >
     Dekantce

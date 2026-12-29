@@ -527,7 +527,7 @@ function Thinking({ prefs, onDone }: { prefs: Prefs; onDone: (result: AdvisorRes
 }
 
 function Results() {
-  const { advisor, setAdvisor, products, go, addToCart, toast } = useStore();
+  const { advisor, setAdvisor, products, go, addToCart, toast, admin } = useStore();
   const { prefs } = advisor;
   // The result comes from the thinking screen; ranked here only if it is missing.
   const result = advisor.result ?? { matches: recommend(products, prefs), source: "local" };
@@ -648,16 +648,18 @@ function Results() {
                   <Text style={[t.sub, { flex: 1, color: "#cfc6be" }]}>{r}</Text>
                 </View>
               ))}
-              <Button
-                small
-                label={`Dodaj ${sizeName(m.variant)} u korpu`}
-                icon={ShoppingBag}
-                variant={i === 0 ? "gold" : "dark"}
-                onPress={() => {
-                  addToCart(m.variant.id);
-                  toast(`${m.product.name} dodan u korpu`);
-                }}
-              />
+              {!admin && (
+                <Button
+                  small
+                  label={`Dodaj ${sizeName(m.variant)} u korpu`}
+                  icon={ShoppingBag}
+                  variant={i === 0 ? "gold" : "dark"}
+                  onPress={() => {
+                    addToCart(m.variant.id);
+                    toast(`${m.product.name} dodan u korpu`);
+                  }}
+                />
+              )}
             </View>
           </View>
         </Reveal>

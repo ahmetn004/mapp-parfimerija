@@ -1,5 +1,6 @@
 import { CormorantGaramond_500Medium } from "@expo-google-fonts/cormorant-garamond/500Medium";
 import { CormorantGaramond_500Medium_Italic } from "@expo-google-fonts/cormorant-garamond/500Medium_Italic";
+import { CormorantGaramond_700Bold } from "@expo-google-fonts/cormorant-garamond/700Bold";
 import { Manrope_400Regular } from "@expo-google-fonts/manrope/400Regular";
 import { Manrope_500Medium } from "@expo-google-fonts/manrope/500Medium";
 import { Manrope_600SemiBold } from "@expo-google-fonts/manrope/600SemiBold";
@@ -33,6 +34,7 @@ export const c = {
 export const fonts = {
   CormorantGaramond_500Medium,
   CormorantGaramond_500Medium_Italic,
+  CormorantGaramond_700Bold,
   Manrope_400Regular,
   Manrope_500Medium,
   Manrope_600SemiBold,
@@ -41,6 +43,8 @@ export const fonts = {
 };
 export const serif = "CormorantGaramond_500Medium";
 export const serifItalic = "CormorantGaramond_500Medium_Italic";
+/** Only for the name "Dekantce": the same letters as in the opening (src/splash.tsx). */
+export const serifBold = "CormorantGaramond_700Bold";
 export const sans = "Manrope_400Regular";
 const sansWeights = {
   "400": "Manrope_400Regular",
@@ -51,6 +55,8 @@ const sansWeights = {
 } as const;
 export const sansW = (weight: keyof typeof sansWeights) => sansWeights[weight];
 export const PAD = 20;
+/** Height of the tab bar at the bottom. */
+export const TAB_BAR = 74;
 
 export const t = StyleSheet.create({
   display: {

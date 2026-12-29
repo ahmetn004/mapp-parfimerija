@@ -453,7 +453,7 @@ function Pick({
   pick: NonNullable<ChatMessage["picks"]>[number];
   products: Product[];
 }) {
-  const { go, addToCart, toast } = useStore();
+  const { go, addToCart, toast, admin } = useStore();
   const product = products.find((p) => p.id === pick.productId);
   const variant = findVariant(product, pick.variantId);
   if (!product || !variant) return null;
@@ -488,16 +488,18 @@ function Pick({
         </View>
       </Press>
       {!!pick.reason && <Text style={t.sub}>{pick.reason}</Text>}
-      <Button
-        small
-        variant="dark"
-        label={`Dodaj ${sizeName(variant)} u korpu`}
-        icon={ShoppingBag}
-        onPress={() => {
-          addToCart(variant.id);
-          toast(`${product.name} dodan u korpu`);
-        }}
-      />
+      {!admin && (
+        <Button
+          small
+          variant="dark"
+          label={`Dodaj ${sizeName(variant)} u korpu`}
+          icon={ShoppingBag}
+          onPress={() => {
+            addToCart(variant.id);
+            toast(`${product.name} dodan u korpu`);
+          }}
+        />
+      )}
     </View>
   );
 }

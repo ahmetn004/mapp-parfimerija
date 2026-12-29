@@ -37,6 +37,8 @@ const newQueue = (): Queue => ({ tail: Promise.resolve(), pending: 0 });
 
 export function useShopState(user: User | null, toast: (message: string) => void) {
   const userId = user?.id ?? null;
+  // An admin has no cart or favorites; what a guest collected on this phone stays with the guest.
+  const admin = !!user?.isAdmin;
   const [cart, setCartState] = useState<CartLine[]>([]);
   const [favorites, setFavoritesState] = useState<string[]>([]);
   // False while the current user's cart and favorites are being read (or moved after sign-in).
@@ -92,6 +94,12 @@ export function useShopState(user: User | null, toast: (message: string) => void
     // A new user (or sign-out) starts from an unknown cart until its lists are read.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setReady(false);
+    if (admin) {
+      setCart([]);
+      setFavorites([]);
+      setReady(true);
+      return;
+    }
     (async () => {
       const guestCart = await readList<CartLine>(GUEST_CART);
       const guestFavorites = await readList<string>(GUEST_FAVORITES);
@@ -122,9 +130,10 @@ export function useShopState(user: User | null, toast: (message: string) => void
     })();
     // Runs only when the signed-in user changes; the helpers read refs, not render state.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userId]);
+  }, [userId, admin]);
 
   const addToCart = (variantId: string) => {
+    if (admin) return;
     const lines = cartRef.current;
     const line = lines.find((l) => l.variantId === variantId);
     if (line && line.qty >= MAX_QTY) return;
@@ -137,6 +146,7 @@ export function useShopState(user: User | null, toast: (message: string) => void
   };
 
   const setQty = (variantId: string, qty: number) => {
+    if (admin) return;
     const lines = cartRef.current;
     const line = lines.find((l) => l.variantId === variantId);
     if (!line) return;
@@ -163,6 +173,7 @@ export function useShopState(user: User | null, toast: (message: string) => void
   };
 
   const toggleFav = (productId: string) => {
+    if (admin) return;
     const has = favRef.current.includes(productId);
     const next = has
       ? favRef.current.filter((x) => x !== productId)

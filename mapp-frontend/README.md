@@ -43,7 +43,7 @@ Sve što aplikacija koristi (SecureStore, galerija, obrada slika) već je u Expo
 ## Nalozi
 
 - **Kupac:** registracija u aplikaciji (Profil → Registracija) ili prijava postojećim nalogom.
-- **Admin:** Profil → Admin panel. Admin je nalog čiji `profiles.role` u bazi ima vrijednost `admin`. To odlučuje backend, a ne aplikacija.
+- **Admin:** prijava na istom mjestu kao i kupac; admin zatim dobija karticu Admin umjesto omiljenih. Admin ne kupuje: nema korpu, omiljene ni narudžbe, a gost i kupac ne vide panel. Admin je nalog čiji `profiles.role` u bazi ima vrijednost `admin`. To odlučuje backend, a ne aplikacija.
 - Testni nalozi za ručne provjere stoje u `.env.test` (u `.gitignore`). Ne upisuj ih u kod i ne commituj ih.
 
 Sesija se čuva na telefonu u SecureStoreu, a u web pregledu u `localStorage`. Token se sam obnavlja preko `/api/auth/refresh`.
@@ -108,6 +108,8 @@ src/store.ts           tipovi i kontekst stanja aplikacije
 src/shopState.ts       korpa i favoriti (gost: telefon, prijavljen: server)
 src/api/               sve veze s backendom (client, endpoints, adapters, types)
 src/screens/           shop.tsx, account.tsx, advisor.tsx, admin.tsx, legal.tsx
+src/scene/             3D parfem i dekanti na početnoj (expo-gl): oblici i animacija u renderer.ts, fotografija na bočici, staklo i svjetlo u shaders.ts
+src/splash.tsx          uvod: slova "Dekantce" koja se pune parfemom
 src/screens/chat.tsx   razgovor s AI savjetnikom (tekst i glas), src/voice.ts snima poruku
 src/legal.ts           Uslovi korištenja, Politika privatnosti i EULA; podaci o prodavcu su u OWNER
 src/catalog.ts         tipovi proizvoda i narudžbi, formatiranje, lokalni savjetnik
