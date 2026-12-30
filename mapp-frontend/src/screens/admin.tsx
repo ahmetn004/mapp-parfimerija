@@ -44,15 +44,15 @@ import {
   type ProductPhoto,
   type Status,
   type Variant,
-} from "../catalog";
-import { Appear, CountUp, Press, Reveal, RevealText, Screen, native, useViewport } from "../motion";
+} from "../data/catalog";
+import { Appear, CountUp, Press, Reveal, RevealText, Screen, native, useViewport } from "../components/motion";
 import { api, errorMessage, isApiError, type Stats } from "../api";
-import { preparePhoto, rotatePhoto } from "../photo";
-import { pickImage } from "../picker";
-import { ErrorState, Skeleton, SkeletonRows } from "../states";
-import { useStore } from "../store";
-import { c, PAD, sansW, serif, statusColor, t } from "../theme";
-import { Button, Chip, Empty, Field, IconButton, Photo, StatusBadge, TopBar } from "../ui";
+import { preparePhoto, rotatePhoto } from "../device/photo";
+import { pickImage } from "../device/picker";
+import { ErrorState, Skeleton, SkeletonRows } from "../components/states";
+import { useStore } from "../state/store";
+import { c, PAD, sansW, serif, statusColor, t } from "../theme/theme";
+import { Button, Chip, Empty, Field, IconButton, Photo, StatusBadge, TopBar } from "../components/ui";
 
 /* ---------- Login ---------- */
 

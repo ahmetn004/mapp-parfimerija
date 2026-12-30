@@ -1,7 +1,7 @@
 // Image edits happen on the phone before upload: the backend stores files as they arrive
 // (multipart "image", JPEG/PNG/WebP, at most 5 MB) and has no crop or rotate.
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
-import type { ImageFile } from "./api";
+import type { ImageFile } from "../api";
 
 /** Catalog photo frame, width / height (same as PHOTO_RATIO in ui.tsx). */
 const FRAME = 384 / 432;

@@ -15,11 +15,11 @@ import {
 } from "react-native";
 import { Asset } from "expo-asset";
 import { GLView, type ExpoWebGLRenderingContext } from "expo-gl";
-import { imageSource } from "../catalog";
+import { imageSource } from "../data/catalog";
 import photo from "../images/hero.jpg";
 import bottle from "../images/scene-bottle.jpg";
 import labels from "../images/scene-labels.png";
-import { isReduced, tween, useScrollY } from "../motion";
+import { isReduced, tween, useScrollY } from "../components/motion";
 import { createScene, SETTLED } from "./renderer";
 
 /** At most 3 pixels per point: the full sharpness of an iPhone, so the labels are easy to read. */

@@ -5,8 +5,8 @@ import { createElement, useEffect } from "react";
 import { Platform } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import App from "./src/App";
-import { c, fonts } from "./src/theme";
-import { applyWebStyles } from "./src/webStyles";
+import { c, fonts } from "./src/theme/theme";
+import { applyWebStyles } from "./src/theme/webStyles";
 
 applyWebStyles();
 SplashScreen.preventAutoHideAsync().catch(() => {});

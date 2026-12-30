@@ -25,8 +25,8 @@ import {
   sizeOptions,
   type Prefs,
   type Product,
-} from "../catalog";
-import { ErrorState, SkeletonRows } from "../states";
+} from "../data/catalog";
+import { ErrorState, SkeletonRows } from "../components/states";
 import {
   Appear,
   Meter,
@@ -38,10 +38,10 @@ import {
   tween,
   useLoop,
   useViewport,
-} from "../motion";
-import { useStore, type AdvisorResult } from "../store";
-import { c, PAD, sans, sansW, serif, t } from "../theme";
-import { Button, Chip, Empty, Photo } from "../ui";
+} from "../components/motion";
+import { useStore, type AdvisorResult } from "../state/store";
+import { c, PAD, sans, sansW, serif, t } from "../theme/theme";
+import { Button, Chip, Empty, Photo } from "../components/ui";
 import { Chat } from "./chat";
 
 const MAX_NOTES = 6;

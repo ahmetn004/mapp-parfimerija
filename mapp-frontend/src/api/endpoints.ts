@@ -1,7 +1,7 @@
 // One function per mapp-backend route the app uses (docs/API-MAPA.md), returning app types.
 import { File } from "expo-file-system";
 import { Platform } from "react-native";
-import type { Customer, Prefs, Product, Status, PaymentStatus, Variant } from "../catalog";
+import type { Customer, Prefs, Product, Status, PaymentStatus, Variant } from "../data/catalog";
 import {
   toBrand,
   toCartItem,

@@ -26,7 +26,7 @@ Run lint and typecheck before declaring any task done.
 ## Navigation & Routing
 
 - This app does **not** use Expo Router. The entry point is `native.ts` (`package.json` → `main`), which loads fonts and renders `src/App.tsx`.
-- Navigation is state-based inside `src/App.tsx` (tabs + screen stack, animated with `src/motion.tsx`). Screens live in `src/screens/` (`shop.tsx`, `advisor.tsx`, `admin.tsx`); shared UI in `src/ui.tsx`; design tokens in `src/theme.ts`.
+- Navigation is state-based inside `src/App.tsx` (tabs + screen stack, animated with `src/components/motion.tsx`). Screens live in `src/screens/` (`shop.tsx`, `advisor.tsx`, `admin.tsx`); shared UI in `src/components/ui.tsx`; design tokens in `src/theme/theme.ts`.
 - Backend access goes only through `src/api/` (`api.*` from `src/api/index.ts`). The backend (`../mapp-backend`) and its database are the source of truth — never modify them from here.
 - The API address comes from `EXPO_PUBLIC_API_URL` in `.env` (see `.env.example`).
 

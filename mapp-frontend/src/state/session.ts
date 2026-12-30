@@ -1,7 +1,7 @@
 // Saved sign-in on the phone: tokens in the system keychain/keystore (expo-secure-store).
 // The web preview uses session.web.ts, because SecureStore has no web implementation.
 import * as SecureStore from "expo-secure-store";
-import type { Session, User } from "./api";
+import type { Session, User } from "../api";
 
 // Two keys keep each value small (SecureStore entries should stay under ~2 KB).
 const ACCESS = "dekantce.access";

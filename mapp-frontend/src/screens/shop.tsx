@@ -50,10 +50,10 @@ import {
   type Product,
   type ProductPhoto,
   type Variant,
-} from "../catalog";
-import { legalDocs, type LegalId } from "../legal";
+} from "../data/catalog";
+import { legalDocs, type LegalId } from "../data/legal";
 import { PerfumeScene } from "../scene/PerfumeScene";
-import { ErrorState, Skeleton, SkeletonCards, SkeletonRows } from "../states";
+import { ErrorState, Skeleton, SkeletonCards, SkeletonRows } from "../components/states";
 import {
   Appear,
   Fade,
@@ -67,9 +67,9 @@ import {
   useLoop,
   useScrollY,
   useViewport,
-} from "../motion";
-import { useStore } from "../store";
-import { c, PAD, sansW, serif, serifItalic, t, TAB_BAR } from "../theme";
+} from "../components/motion";
+import { useStore } from "../state/store";
+import { c, PAD, sansW, serif, serifItalic, t, TAB_BAR } from "../theme/theme";
 import {
   BagButton,
   Button,
@@ -84,7 +84,7 @@ import {
   SectionTitle,
   StatusBadge,
   TopBar,
-} from "../ui";
+} from "../components/ui";
 import { Legal, LegalLink } from "./legal";
 
 /* ---------- Home ---------- */

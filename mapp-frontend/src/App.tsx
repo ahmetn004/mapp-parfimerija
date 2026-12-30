@@ -19,8 +19,8 @@ import {
   UserRound,
 } from "lucide-react-native";
 import { api, errorMessage, isApiError, setAuthHandlers, type Session, type User } from "./api";
-import type { Category, Order, Product, ShippingMethod } from "./catalog";
-import { Press, ViewportCtx, native, tween } from "./motion";
+import type { Category, Order, Product, ShippingMethod } from "./data/catalog";
+import { Press, ViewportCtx, native, tween } from "./components/motion";
 import { Login, Register } from "./screens/account";
 import { Legal } from "./screens/legal";
 import { Advisor, defaultPrefs } from "./screens/advisor";
@@ -46,11 +46,11 @@ import {
   type Route,
   type RouteName,
   type Store,
-} from "./store";
-import { clearSession, loadSession, saveSession } from "./session";
-import { useShopState } from "./shopState";
-import { Splash } from "./splash";
-import { c, sansW, TAB_BAR } from "./theme";
+} from "./state/store";
+import { clearSession, loadSession, saveSession } from "./state/session";
+import { useShopState } from "./state/shopState";
+import { Splash } from "./components/splash";
+import { c, sansW, TAB_BAR } from "./theme/theme";
 
 type Tab = { name: RouteName; label: string; icon: typeof House };
 const customerTabs: Tab[] = [

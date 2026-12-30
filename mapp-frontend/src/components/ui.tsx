@@ -18,10 +18,10 @@ import {
   type Product,
   type ProductPhoto,
   type Status,
-} from "./catalog";
+} from "../data/catalog";
 import { native, Press, Reveal, useViewport } from "./motion";
-import { useStore } from "./store";
-import { c, PAD, sans, sansW, serifBold, statusColor, t } from "./theme";
+import { useStore } from "../state/store";
+import { c, PAD, sans, sansW, serifBold, statusColor, t } from "../theme/theme";
 
 export const PHOTO_RATIO = 384 / 432;
 

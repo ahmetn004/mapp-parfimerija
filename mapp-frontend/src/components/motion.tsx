@@ -22,7 +22,7 @@ import {
   type TextStyle,
   type ViewStyle,
 } from "react-native";
-import { c, rgba } from "./theme";
+import { c, rgba } from "../theme/theme";
 
 export const native = Platform.OS !== "web";
 let reduce = false;

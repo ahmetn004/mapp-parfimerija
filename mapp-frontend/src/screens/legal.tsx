@@ -1,9 +1,9 @@
-// Terms of use, privacy policy and EULA. The texts are in src/legal.ts.
+// Terms of use, privacy policy and EULA. The texts are in src/data/legal.ts.
 import { Text, View } from "react-native";
-import { legalDocs, type LegalId } from "../legal";
-import { Screen } from "../motion";
-import { c, PAD, sansW, t } from "../theme";
-import { TopBar } from "../ui";
+import { legalDocs, type LegalId } from "../data/legal";
+import { Screen } from "../components/motion";
+import { c, PAD, sansW, t } from "../theme/theme";
+import { TopBar } from "../components/ui";
 
 /** onBack: for screens that show a document in place, so that what was typed there is kept. */
 export function Legal({ id, onBack }: { id: string; onBack?: () => void }) {

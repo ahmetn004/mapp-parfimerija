@@ -104,18 +104,16 @@ Na kraju builda dobiješ link za preuzimanje `.apk`-a. Za Google Play koristi pr
 ```
 native.ts              ulaz: učitava fontove i pokreće src/App.tsx
 src/App.tsx            navigacija (tabovi + stack), sesija, katalog, narudžbe
-src/store.ts           tipovi i kontekst stanja aplikacije
-src/shopState.ts       korpa i favoriti (gost: telefon, prijavljen: server)
-src/api/               sve veze s backendom (client, endpoints, adapters, types)
-src/screens/           shop.tsx, account.tsx, advisor.tsx, admin.tsx, legal.tsx
+src/screens/           ekrani: shop, account, advisor, chat (AI razgovor, tekst i glas), admin, legal
+src/components/        ui (dugmad, polja, kartice), motion (animacije), states (skeletoni i greške), splash (uvod)
 src/scene/             3D parfem i dekanti na početnoj (expo-gl): oblici i animacija u renderer.ts, fotografija na bočici, staklo i svjetlo u shaders.ts
-src/splash.tsx          uvod: slova "Dekantce" koja se pune parfemom
-src/screens/chat.tsx   razgovor s AI savjetnikom (tekst i glas), src/voice.ts snima poruku
-src/legal.ts           Uslovi korištenja, Politika privatnosti i EULA; podaci o prodavcu su u OWNER
-src/catalog.ts         tipovi proizvoda i narudžbi, formatiranje, lokalni savjetnik
-src/states.tsx         skeletoni i greška s ponovnim pokušajem
-src/photo.ts           rotacija, rezanje i kompresija slika prije slanja
-src/motion.tsx, src/ui.tsx, src/theme.ts    animacije, komponente, boje i fontovi
+src/state/             store (tipovi i kontekst), shopState (korpa i favoriti), session (čuvanje prijave)
+src/data/              catalog (tipovi, formatiranje, lokalni savjetnik), legal (pravni tekstovi; podaci o prodavcu su u OWNER)
+src/api/               sve veze s backendom (client, endpoints, adapters, types)
+src/device/            photo (obrada slika prije slanja), picker (izbor slike), voice (snimanje glasa)
+src/theme/             theme (boje i fontovi), webStyles (samo web pregled)
+src/images/            slike u aplikaciji
+src/types/             TypeScript opisi za slike
 docs/API-MAPA.md       mapa aplikacija ↔ backend rute
 ```
 

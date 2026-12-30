@@ -2,12 +2,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Animated, Easing, Image, Pressable, View } from "react-native";
 import Svg, { Defs, LinearGradient, Path, Stop } from "react-native-svg";
-import { imageSource } from "./catalog";
+import { imageSource } from "../data/catalog";
 // The background color with the letters cut out (Cormorant Garamond Bold, made heavier) and their
 // gold outline: the liquid behind the picture shows only through the letters.
-import stencil from "./images/splash-letters.png";
+import stencil from "../images/splash-letters.png";
 import { isReduced, native, tween, useViewport } from "./motion";
-import { c, sansW } from "./theme";
+import { c, sansW } from "../theme/theme";
 
 /** Size of the word in its own units; the stencil picture has the same shape. */
 const BOX = { width: 401, height: 88 };

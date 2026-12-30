@@ -1,4 +1,4 @@
-import { statusLabel, type Status } from "../catalog";
+import { statusLabel, type Status } from "../data/catalog";
 
 export type ApiErrorKind = "network" | "timeout" | "http";
 export type FieldError = { path: string; message: string };

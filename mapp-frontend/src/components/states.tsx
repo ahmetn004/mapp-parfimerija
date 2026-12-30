@@ -3,7 +3,7 @@
 import { Animated, View, type StyleProp, type ViewStyle } from "react-native";
 import { WifiOff } from "lucide-react-native";
 import { useLoop, useViewport } from "./motion";
-import { c, PAD } from "./theme";
+import { c, PAD } from "../theme/theme";
 import { Empty, PHOTO_RATIO } from "./ui";
 
 /** A softly pulsing placeholder block. */

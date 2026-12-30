@@ -1,5 +1,5 @@
 import { createContext, useContext, type Dispatch, type SetStateAction } from "react";
-import type { User } from "./api";
+import type { User } from "../api";
 import type {
   CartLine,
   Category,
@@ -9,7 +9,7 @@ import type {
   Prefs,
   Product,
   ShippingMethod,
-} from "./catalog";
+} from "../data/catalog";
 
 export type RouteName =
   | "home"

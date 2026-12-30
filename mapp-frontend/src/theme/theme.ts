@@ -43,7 +43,7 @@ export const fonts = {
 };
 export const serif = "CormorantGaramond_500Medium";
 export const serifItalic = "CormorantGaramond_500Medium_Italic";
-/** Only for the name "Dekantce": the same letters as in the opening (src/splash.tsx). */
+/** Only for the name "Dekantce": the same letters as in the opening (src/components/splash.tsx). */
 export const serifBold = "CormorantGaramond_700Bold";
 export const sans = "Manrope_400Regular";
 const sansWeights = {

@@ -15,11 +15,11 @@ import {
   type LucideIcon,
 } from "lucide-react-native";
 import { errorMessage, isApiError, type User } from "../api";
-import type { LegalId } from "../legal";
-import { Appear, Press, RevealText, Screen, native } from "../motion";
-import { useStore, type Route, type RouteName } from "../store";
-import { c, PAD, sansW, t } from "../theme";
-import { Button, Field, TopBar } from "../ui";
+import type { LegalId } from "../data/legal";
+import { Appear, Press, RevealText, Screen, native } from "../components/motion";
+import { useStore, type Route, type RouteName } from "../state/store";
+import { c, PAD, sansW, t } from "../theme/theme";
+import { Button, Field, TopBar } from "../components/ui";
 import { Legal, LegalLink } from "./legal";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

@@ -20,7 +20,7 @@ import {
   type ProductPhoto,
   type ShippingMethod,
   type Variant,
-} from "../catalog";
+} from "../data/catalog";
 import type {
   ApiAddress,
   ApiBrand,

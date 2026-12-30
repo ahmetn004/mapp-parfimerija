@@ -2,8 +2,8 @@
 // to the server (POST /api/cart/items, /api/wishlist/:id) and the server is the source of truth.
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useRef, useState } from "react";
-import { api, errorMessage, type CartItem, type User } from "./api";
-import type { CartLine } from "./catalog";
+import { api, errorMessage, type CartItem, type User } from "../api";
+import type { CartLine } from "../data/catalog";
 
 const GUEST_CART = "dekantce.guestCart";
 const GUEST_FAVORITES = "dekantce.guestFavorites";

@@ -1,6 +1,6 @@
 // Web preview only: SecureStore has no web implementation, so the browser's localStorage
 // holds the sign-in. The phone app uses session.ts (keychain/keystore).
-import type { Session, User } from "./api";
+import type { Session, User } from "../api";
 
 const KEY = "dekantce.session";
 

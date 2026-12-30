@@ -23,13 +23,13 @@ import {
 } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api, errorMessage } from "../api";
-import { eur, findVariant, sizeName, type Product } from "../catalog";
-import { Appear, Press, useLoop } from "../motion";
-import { emptyChat, useStore, type ChatMessage } from "../store";
-import { c, PAD, sans, sansW, t } from "../theme";
-import { Button, Chip, IconButton, Photo } from "../ui";
+import { eur, findVariant, sizeName, type Product } from "../data/catalog";
+import { Appear, Press, useLoop } from "../components/motion";
+import { emptyChat, useStore, type ChatMessage } from "../state/store";
+import { c, PAD, sans, sansW, t } from "../theme/theme";
+import { Button, Chip, IconButton, Photo } from "../components/ui";
 import { LegalLink } from "./legal";
-import { MAX_SECONDS, openSettings, useVoice, voiceMessage, type VoiceProblem } from "../voice";
+import { MAX_SECONDS, openSettings, useVoice, voiceMessage, type VoiceProblem } from "../device/voice";
 
 const MAX_TEXT = 500;
 /** Older messages are left out of the request; the backend accepts 20. */
